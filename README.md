@@ -2,25 +2,37 @@
 
 Repositori resmi Proyek Akhir Mata Kuliah **Pengembangan Aplikasi Mobile (PAM) 2026** — Program Studi Teknologi Informasi, Universitas Muhammadiyah Yogyakarta.
 
-## Deskripsi Singkat
+## 1. Deskripsi Singkat
 **BikeSupport** adalah aplikasi Android untuk operasional toko retail/UMKM suku cadang sepeda konvensional dan e-bike yang menggabungkan layanan pemesanan pelanggan (*Customer*) dengan manajemen stok dan penjualan (*Admin*) dalam 15 layar inti.
 
-## Arsitektur & Teknologi
+- **Mobile Repository:** `0202_BikeSupport`
+- **API Repository:** `0202_API_BikeSupport`
+
+## 2. Arsitektur & Teknologi
 - **Mobile App:** Kotlin, 100% Jetpack Compose (Material Design 3), MVVM Architecture (`ViewModel` + `StateFlow`/`UiState`), Navigation Compose (Role-Based), Repository Pattern, Preferences DataStore, Retrofit & OkHttp (JWT Auto Refresh), Coil, Internal Storage (`context.filesDir`).
 - **Backend & Database:** Node.js, Express.js, Sequelize ORM, JWT Authentication, dan PostgreSQL Lokal (tanpa Room/SQLite).
 
-## Konfigurasi URL Endpoint REST API
+## 3. Konfigurasi Pengujian & Akun Bawaan
+
+### Konfigurasi URL Endpoint REST API
 > *Akan diperbarui detail pengujiannya pada Tahap 2 & Tahap 4.*
 - Base URL Emulator Android: `http://10.0.2.2:3000/api/`
 - Base URL Perangkat Fisik: `http://<IP_LOKAL_KOMPUTER>:3000/api/`
 - Rute Utama REST API: `/auth`, `/categories`, `/products`, `/orders`, `/stock-movements`, `/users`
 
-## Akun Pengujian Bawaan (*Default Credentials*)
+### Akun Pengujian Bawaan (*Default Credentials*)
 > *Akan di-seed pada Tahap 4 (Persiapan Database & Backend).*
 - **Admin:** `admin@bikesupport.id` / `admin123`
 - **Customer:** `customer@bikesupport.id` / `customer123`
 
-## Tabel Pembaruan Progres Mingguan
+## 4. Progress Mingguan (Weekly Progress)
+
+Berikut adalah linimasa pengembangan proyek **BikeSupport** yang direkonstruksi secara riil berdasarkan riwayat *git commit*:
+
+📅 **Minggu 1 (5 Desember 2026 – 11 Desember 2026)**
+- **Inisialisasi Repositori & Dokumentasi Awal** ( `8aaec67` , `99e131d` ): Initial commit repositori `0202_BikeSupport`, pemetaan 40 `REQ-ID` SRS, serta penyusunan deskripsi proyek dan tabel progres pada `README.md`.
+
+## 5. Tabel Pembaruan Progres Fitur
 
 | Tahap | Modul / Pekerjaan | Status | Keterangan |
 | :--- | :--- | :--- | :--- |
