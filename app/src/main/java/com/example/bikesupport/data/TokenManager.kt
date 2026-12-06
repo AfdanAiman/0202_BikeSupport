@@ -71,5 +71,37 @@ class TokenManager(private val context: Context) {
             prefs[KEY_USER_STATUS] = user.status
         }
     }
+    suspend fun updateTokens(accessToken: String, refreshToken: String? = null) {
+        context.sessionDataStore.edit { prefs ->
+            prefs[KEY_ACCESS_TOKEN] = accessToken
+            if (!refreshToken.isNullOrBlank()) {
+                prefs[KEY_REFRESH_TOKEN] = refreshToken
+            }
+        }
+    }
+
+    suspend fun updateUserInfo(user: UserDto) {
+        context.sessionDataStore.edit { prefs ->
+            prefs[KEY_USER_ID] = user.id
+            prefs[KEY_USER_NAME] = user.name
+            prefs[KEY_USER_EMAIL] = user.email
+            prefs[KEY_USER_ROLE] = user.role
+            prefs[KEY_USER_STATUS] = user.status
+        }
+    }
+
+    suspend fun getAccessToken(): String? {
+        return context.sessionDataStore.data.first()[KEY_ACCESS_TOKEN]
+    }
+
+    suspend fun getRefreshToken(): String? {
+        return context.sessionDataStore.data.first()[KEY_REFRESH_TOKEN]
+    }
+
+    suspend fun clearSession() {
+        context.sessionDataStore.edit { prefs ->
+            prefs.clear()
+        }
+    }
 }
 
