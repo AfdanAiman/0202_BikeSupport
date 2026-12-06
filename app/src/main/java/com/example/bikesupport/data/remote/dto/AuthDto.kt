@@ -17,3 +17,8 @@ data class RegisterRequest(
     @SerializedName("password")
     val password: String
 )
+
+data class RefreshTokenRequest(
+    @SerializedName("refresh_token")
+    val refreshToken: String
+)
