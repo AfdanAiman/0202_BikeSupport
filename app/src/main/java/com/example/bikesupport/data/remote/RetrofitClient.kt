@@ -55,4 +55,30 @@ object RetrofitClient {
             .create(AuthApiService::class.java)
     }
 
-   }
+    fun getRetrofit(context: Context): Retrofit {
+        return authenticatedRetrofit ?: synchronized(this) {
+            authenticatedRetrofit ?: run {
+                val tokenManager = getTokenManager(context)
+                val refreshApiService = createRefreshApiService()
+
+                val okHttpClient = OkHttpClient.Builder()
+                    .addInterceptor(AuthInterceptor(tokenManager))
+                    .addInterceptor(createLoggingInterceptor())
+                    .authenticator(TokenAuthenticator(tokenManager, refreshApiService))
+                    .connectTimeout(30, TimeUnit.SECONDS)
+                    .readTimeout(30, TimeUnit.SECONDS)
+                    .writeTimeout(30, TimeUnit.SECONDS)
+                    .build()
+
+                Retrofit.Builder()
+                    .baseUrl(Constants.BASE_API_URL)
+                    .client(okHttpClient)
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build()
+                    .also { authenticatedRetrofit = it }
+            }
+        }
+    }
+
+
+}
