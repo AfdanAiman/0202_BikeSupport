@@ -2,9 +2,13 @@ package com.example.bikesupport.data.remote
 
 import android.content.Context
 import com.example.bikesupport.data.local.TokenManager
-
+import com.example.bikesupport.data.remote.api.AuthApiService
+import com.example.bikesupport.util.Constants
+import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
 
 /**
  * Penyedia Singleton untuk TokenManager, OkHttpClient, dan Retrofit di seluruh aplikasi.
@@ -31,4 +35,24 @@ object RetrofitClient {
         }
     }
 
-}
+    /**
+     * Instance AuthApiService tanpa AuthInterceptor & TokenAuthenticator
+     * khusus digunakan oleh TokenAuthenticator saat memanggil POST /api/auth/refresh.
+     */
+    private fun createRefreshApiService(): AuthApiService {
+        val plainClient = OkHttpClient.Builder()
+            .addInterceptor(createLoggingInterceptor())
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .build()
+
+        return Retrofit.Builder()
+            .baseUrl(Constants.BASE_API_URL)
+            .client(plainClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(AuthApiService::class.java)
+    }
+
+   }
