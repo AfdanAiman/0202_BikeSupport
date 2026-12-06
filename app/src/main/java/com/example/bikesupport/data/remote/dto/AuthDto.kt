@@ -44,3 +44,10 @@ data class AuthData(
     @SerializedName("user")
     val user: UserDto? = null
 )
+
+data class RefreshData(
+    @SerializedName("access_token")
+    val accessToken: String = "",
+    @SerializedName("refresh_token")
+    val refreshToken: String? = null
+)
