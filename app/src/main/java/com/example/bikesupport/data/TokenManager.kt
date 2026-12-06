@@ -3,13 +3,13 @@ package com.example.bikesupport.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-
+import com.example.bikesupport.data.remote.dto.UserDto
 import kotlinx.coroutines.flow.Flow
-
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -55,4 +55,21 @@ class TokenManager(private val context: Context) {
             userStatus = prefs[KEY_USER_STATUS] ?: ""
         )
     }
+
+    suspend fun saveSession(
+        accessToken: String,
+        refreshToken: String,
+        user: UserDto
+    ) {
+        context.sessionDataStore.edit { prefs ->
+            prefs[KEY_ACCESS_TOKEN] = accessToken
+            prefs[KEY_REFRESH_TOKEN] = refreshToken
+            prefs[KEY_USER_ID] = user.id
+            prefs[KEY_USER_NAME] = user.name
+            prefs[KEY_USER_EMAIL] = user.email
+            prefs[KEY_USER_ROLE] = user.role
+            prefs[KEY_USER_STATUS] = user.status
+        }
+    }
 }
+
