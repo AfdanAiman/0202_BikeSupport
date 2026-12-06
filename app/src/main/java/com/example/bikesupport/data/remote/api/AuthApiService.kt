@@ -9,7 +9,7 @@ import com.example.bikesupport.data.remote.dto.RegisterRequest
 import com.example.bikesupport.data.remote.dto.UserDto
 import retrofit2.Response
 import retrofit2.http.Body
-
+import retrofit2.http.GET
 import retrofit2.http.POST
 
 
@@ -28,4 +28,7 @@ interface AuthApiService{
     suspend fun refreshToken(
         @Body request: RefreshTokenRequest
     ): Response<ApiResponse<RefreshData>>
+
+    @GET("users/me")
+    suspend fun getMyProfile(): Response<ApiResponse<UserDto>>
 }
