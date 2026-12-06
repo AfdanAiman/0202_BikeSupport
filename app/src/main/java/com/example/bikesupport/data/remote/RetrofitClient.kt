@@ -3,6 +3,7 @@ package com.example.bikesupport.data.remote
 import android.content.Context
 import com.example.bikesupport.data.local.TokenManager
 
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 
 /**
@@ -21,6 +22,12 @@ object RetrofitClient {
             tokenManagerInstance ?: TokenManager(context.applicationContext).also {
                 tokenManagerInstance = it
             }
+        }
+    }
+
+    private fun createLoggingInterceptor(): HttpLoggingInterceptor {
+        return HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
         }
     }
 
