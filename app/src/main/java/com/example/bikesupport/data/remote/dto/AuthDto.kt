@@ -22,3 +22,16 @@ data class RefreshTokenRequest(
     @SerializedName("refresh_token")
     val refreshToken: String
 )
+
+data class UserDto(
+    @SerializedName("id")
+    val id: Int = 0,
+    @SerializedName("name")
+    val name: String = "",
+    @SerializedName("email")
+    val email: String = "",
+    @SerializedName("role")
+    val role: String = "",
+    @SerializedName("status")
+    val status: String = ""
+)
