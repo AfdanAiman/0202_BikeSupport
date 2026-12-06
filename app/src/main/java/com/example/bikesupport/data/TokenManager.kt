@@ -1,4 +1,5 @@
-package com.example.bikesupport.data
+package com.example.bikesupport.data.local
+
 
 import android.content.Context
 import androidx.datastore.core.DataStore
