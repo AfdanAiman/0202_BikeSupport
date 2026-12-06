@@ -37,10 +37,10 @@ Berikut adalah linimasa pengembangan proyek **BikeSupport** yang direkonstruksi 
 | Tahap | Modul / Pekerjaan | Status | Keterangan |
 | :--- | :--- | :--- | :--- |
 | 1 | Analisis SRS, Checklist 40 REQ-ID, & Inisiasi Repo | Selesai | Pemetaan 15 layar, 7 tabel, & `README.md` |
-| 2 | Persiapan Project Android Studio & Dependensi | Belum | Setup Compose, Retrofit, DataStore, Coil |
-| 3 | Struktur Folder & Package MVVM | Belum | `data`, `ui`, `navigation`, `util` |
-| 4 | Database PostgreSQL & Backend REST API | Belum | 7 tabel relasional + 6 rute utama SRS |
-| 5 | Autentikasi & Otorisasi Berbasis Peran | Belum | `REQ-AUTH-01` s.d. `REQ-AUTH-05` |
+| 2 | Persiapan Project Android Studio & Dependensi | Selesai | Setup Compose, Retrofit, DataStore, Coil |
+| 3 | Struktur Folder & Package MVVM | Selesai | `data`, `ui`, `navigation`, `util` |
+| 4 | Database PostgreSQL & Backend REST API | Selesai | 7 tabel relasional + 6 rute utama SRS |
+| 5 | Autentikasi & Otorisasi Berbasis Peran | Selesai | `REQ-AUTH-01` s.d. `REQ-AUTH-05` |
 | 6 | UI Dasar & Grafik Navigasi (15 Layar) | Belum | Customer Graph & Admin Graph |
 | 7 | Implementasi 5 Modul CRUDS Admin | Belum | Kategori, Produk, Pesanan, Stok, Pengguna |
 | 8 | Implementasi Fitur Customer E-Commerce | Belum | Katalog, Detail, Keranjang, Checkout, Riwayat |
