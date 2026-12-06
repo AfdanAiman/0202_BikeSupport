@@ -80,5 +80,7 @@ object RetrofitClient {
         }
     }
 
-
+    fun getAuthApiService(context: Context): AuthApiService {
+        return getRetrofit(context).create(AuthApiService::class.java)
+    }
 }
