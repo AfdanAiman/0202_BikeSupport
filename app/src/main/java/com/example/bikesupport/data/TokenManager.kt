@@ -8,7 +8,9 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 
+import kotlinx.coroutines.flow.Flow
 
+import kotlinx.coroutines.flow.map
 
 private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "bikesupport_session_prefs"
@@ -40,5 +42,17 @@ class TokenManager(private val context: Context) {
         private val KEY_USER_EMAIL = stringPreferencesKey("user_email")
         private val KEY_USER_ROLE = stringPreferencesKey("user_role")
         private val KEY_USER_STATUS = stringPreferencesKey("user_status")
+    }
+
+    val sessionFlow: Flow<UserSession> = context.sessionDataStore.data.map { prefs ->
+        UserSession(
+            accessToken = prefs[KEY_ACCESS_TOKEN],
+            refreshToken = prefs[KEY_REFRESH_TOKEN],
+            userId = prefs[KEY_USER_ID] ?: 0,
+            userName = prefs[KEY_USER_NAME] ?: "",
+            userEmail = prefs[KEY_USER_EMAIL] ?: "",
+            userRole = prefs[KEY_USER_ROLE] ?: "",
+            userStatus = prefs[KEY_USER_STATUS] ?: ""
+        )
     }
 }
