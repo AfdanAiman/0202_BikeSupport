@@ -1,6 +1,8 @@
 package com.example.bikesupport.data.remote.api
 
 import com.example.bikesupport.data.remote.dto.ApiResponse
+import com.example.bikesupport.data.remote.dto.AuthData
+import com.example.bikesupport.data.remote.dto.LoginRequest
 
 import com.example.bikesupport.data.remote.dto.RegisterRequest
 import com.example.bikesupport.data.remote.dto.UserDto
@@ -15,4 +17,9 @@ interface AuthApiService{
     suspend fun register(
         @Body request: RegisterRequest
     ): Response<ApiResponse<UserDto>>
+
+    @POST("auth/login")
+    suspend fun login(
+        @Body request: LoginRequest
+    ): Response<ApiResponse<AuthData>>
 }
