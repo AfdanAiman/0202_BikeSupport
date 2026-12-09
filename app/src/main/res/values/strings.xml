@@ -8,4 +8,5 @@
 
     <!-- Login -->
     <string name="login_title">Selamat Datang</string>
+    <string name="login_subtitle">Masuk ke akun BikeSupport Anda</string>
 </resources>
