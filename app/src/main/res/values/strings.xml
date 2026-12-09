@@ -30,6 +30,8 @@
     <string name="password_short">Kata sandi minimal 6 karakter.</string>
     <string name="password_mismatch">Konfirmasi kata sandi tidak cocok.</string>
 
+    <!-- Aksesibilitas & Umum -->
+    <string name="show_password">Tampilkan kata sandi</string>
 
 
 </resources>
