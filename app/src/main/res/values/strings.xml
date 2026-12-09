@@ -11,4 +11,5 @@
     <string name="login_subtitle">Masuk ke akun BikeSupport Anda</string>
     <string name="email">Email</string>
     <string name="password">Kata Sandi</string>
+    <string name="btn_login">Masuk</string>
 </resources>
