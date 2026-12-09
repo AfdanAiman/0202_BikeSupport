@@ -28,7 +28,7 @@
     <string name="empty_fields">Semua kolom wajib diisi.</string>
     <string name="invalid_email">Format email tidak valid.</string>
     <string name="password_short">Kata sandi minimal 6 karakter.</string>
-
+    <string name="password_mismatch">Konfirmasi kata sandi tidak cocok.</string>
 
 
 
