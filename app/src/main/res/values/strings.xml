@@ -12,4 +12,5 @@
     <string name="email">Email</string>
     <string name="password">Kata Sandi</string>
     <string name="btn_login">Masuk</string>
+    <string name="login_no_account">Belum punya akun? </string>
 </resources>
