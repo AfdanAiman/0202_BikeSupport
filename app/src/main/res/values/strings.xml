@@ -20,6 +20,8 @@
     <string name="register_subtitle">Daftar sebagai pelanggan BikeSupport</string>
     <string name="name">Nama Lengkap</string>
     <string name="confirm_password">Konfirmasi Kata Sandi</string>
+    <string name="btn_register">Daftar</string>
+
 
 
 </resources>
