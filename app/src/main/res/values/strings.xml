@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">BikeSupport</string>
     <string name="tagline">Sparepart Sepeda</string>
+
+    <!-- Splash -->
+    <string name="splash_checking_session">Memeriksa sesi masuk..</string>
 </resources>
