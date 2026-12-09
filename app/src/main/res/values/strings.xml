@@ -32,6 +32,8 @@
 
     <!-- Aksesibilitas & Umum -->
     <string name="show_password">Tampilkan kata sandi</string>
+    <string name="hide_password">Sembunyikan kata sandi</string>
+    <string name="btn_logout">Keluar</string>
 
 
 </resources>
