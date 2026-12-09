@@ -11,4 +11,9 @@
     <dimen name="spacing_medium">16dp</dimen>
     <dimen name="spacing_large">24dp</dimen>
     <dimen name="spacing_xl">32dp</dimen>
+
+    <!-- Ukuran Komponen Standar -->
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="corner_radius_medium">12dp</dimen>
+    <dimen name="icon_size_large">72dp</dimen>
 </resources>
