@@ -30,17 +30,20 @@ Repositori resmi Proyek Akhir Mata Kuliah **Pengembangan Aplikasi Mobile (PAM) 2
 Berikut adalah linimasa pengembangan proyek **BikeSupport** yang direkonstruksi secara riil berdasarkan riwayat *git commit*:
 
 📅 **Minggu 1 (5 Desember 2026 – 11 Desember 2026)**
-- **Inisialisasi Repositori & Dokumentasi Awal** ( `8aaec67` , `99e131d` ): Initial commit repositori `0202_BikeSupport`, pemetaan 40 `REQ-ID` SRS, serta penyusunan deskripsi proyek dan tabel progres pada `README.md`.
+- **Inisialisasi Repositori & Dokumentasi Awal** (`8aaec67`..`1dfbf21`): Initial commit repositori `0202_BikeSupport`, pemetaan 40 `REQ-ID` SRS, penyusunan deskripsi proyek, tabel progres, serta struktur dokumentasi progres mingguan pada `README.md`.
+- **Setup Proyek Android, Dependensi Gradle, & Manifest** (`2e69c47`): Inisialisasi proyek Android Jetpack Compose (`com.example.bikesupport`), konfigurasi dependensi (Retrofit, OkHttp, Preferences DataStore, Navigation Compose, Coil, Material Icons), penyesuaian `minSdk 24`, serta penambahan izin jaringan dan `usesCleartextTraffic` pada `AndroidManifest.xml`.
+- **Struktur Package MVVM & Berkas Fondasi** (`fc08c00`..`b90a961`): Penyusunan struktur package arsitektur MVVM (`data`, `navigation`, `ui`, `util`) serta implementasi 4 file fondasi bersama (`ApiResponse.kt` beserta `ErrorResponse`, `Constants.kt`, `FormatUtils.kt`, dan `UiState.kt`).
+- **Lapisan Data Autentikasi, DataStore Token, & Auto Refresh JWT (Tahap 5A)** (`0a769f3`..`ccb8f20`): Implementasi penuh lapisan data autentikasi meliputi `TokenManager` berbasis Preferences DataStore (termasuk pemindahan ke package `data/local`), seluruh model `AuthDto`, kontrak endpoint `AuthApiService`, penyisipan Bearer token via `AuthInterceptor`, mekanisme *Auto Refresh Token* pada HTTP `401` melalui `TokenAuthenticator`, konfigurasi singleton `RetrofitClient`, serta `AuthRepository`.
 
 ## 5. Tabel Pembaruan Progres Fitur
 
 | Tahap | Modul / Pekerjaan | Status | Keterangan |
 | :--- | :--- | :--- | :--- |
 | 1 | Analisis SRS, Checklist 40 REQ-ID, & Inisiasi Repo | Selesai | Pemetaan 15 layar, 7 tabel, & `README.md` |
-| 2 | Persiapan Project Android Studio & Dependensi | Belum | Setup Compose, Retrofit, DataStore, Coil |
-| 3 | Struktur Folder & Package MVVM | Belum | `data`, `ui`, `navigation`, `util` |
-| 4 | Database PostgreSQL & Backend REST API | Belum | 7 tabel relasional + 6 rute utama SRS |
-| 5 | Autentikasi & Otorisasi Berbasis Peran | Belum | `REQ-AUTH-01` s.d. `REQ-AUTH-05` |
+| 2 | Persiapan Project Android Studio & Dependensi | Selesai | Setup Compose, Retrofit, DataStore, Coil |
+| 3 | Struktur Folder & Package MVVM | Selesai | `data`, `ui`, `navigation`, `util` |
+| 4 | Database PostgreSQL & Backend REST API | Selesai | 7 tabel relasional + 6 rute utama SRS |
+| 5 | Autentikasi & Otorisasi Berbasis Peran | Selesai | `REQ-AUTH-01` s.d. `REQ-AUTH-05` |
 | 6 | UI Dasar & Grafik Navigasi (15 Layar) | Belum | Customer Graph & Admin Graph |
 | 7 | Implementasi 5 Modul CRUDS Admin | Belum | Kategori, Produk, Pesanan, Stok, Pengguna |
 | 8 | Implementasi Fitur Customer E-Commerce | Belum | Katalog, Detail, Keranjang, Checkout, Riwayat |
