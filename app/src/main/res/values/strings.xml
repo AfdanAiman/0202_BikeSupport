@@ -24,6 +24,10 @@
     <string name="register_has_account">Sudah punya akun? </string>
     <string name="register_login_link">Masuk di sini</string>
 
+    <!-- Validasi Form -->
+    <string name="empty_fields">Semua kolom wajib diisi.</string>
+
+
 
 
 </resources>
