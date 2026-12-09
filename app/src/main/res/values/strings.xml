@@ -14,4 +14,8 @@
     <string name="btn_login">Masuk</string>
     <string name="login_no_account">Belum punya akun? </string>
     <string name="register">Daftar di sini</string>
+
+    <!-- Register -->
+    <string name="register_title">Buat Akun Baru</string>
+
 </resources>
