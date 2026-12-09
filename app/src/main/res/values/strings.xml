@@ -19,5 +19,7 @@
     <string name="register_title">Buat Akun Baru</string>
     <string name="register_subtitle">Daftar sebagai pelanggan BikeSupport</string>
     <string name="name">Nama Lengkap</string>
+    <string name="confirm_password">Konfirmasi Kata Sandi</string>
+
 
 </resources>
