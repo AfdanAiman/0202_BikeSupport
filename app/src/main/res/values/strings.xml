@@ -17,5 +17,6 @@
 
     <!-- Register -->
     <string name="register_title">Buat Akun Baru</string>
+    <string name="register_subtitle">Daftar sebagai pelanggan BikeSupport</string>
 
 </resources>
