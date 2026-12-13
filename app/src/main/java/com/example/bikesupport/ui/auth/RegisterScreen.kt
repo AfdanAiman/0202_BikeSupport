@@ -149,10 +149,11 @@ fun RegisterScreen(
 
             OutlinedTextField(
                 value = email,
-                onValueChange = {
-                    email = it
+
+                onValueChange = { input ->
+                    email = input.replace(Regex("[\\s\\u00A0]+"), "")
                     localError = null
-                    if (registerState is UiState.Error) authViewModel.resetRegisterState()
+                    if (registerState is UiState.Error) authViewModel.resetLoginState()
                 },
                 label = { Text(stringResource(R.string.email)) },
                 leadingIcon = {

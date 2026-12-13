@@ -124,8 +124,8 @@ fun LoginScreen(
 
             OutlinedTextField(
                 value = email,
-                onValueChange = {
-                    email = it
+                onValueChange = { input ->
+                    email = input.replace(Regex("[\\s\\u00A0]+"), "")
                     localError = null
                     if (loginState is UiState.Error) authViewModel.resetLoginState()
                 },

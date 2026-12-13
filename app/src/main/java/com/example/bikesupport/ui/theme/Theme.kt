@@ -1,6 +1,5 @@
 package com.example.bikesupport.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -12,32 +11,51 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = BikeBluePrimaryDark,
+    onPrimary = BikeBlueOnPrimaryDark,
+    primaryContainer = BikeBlueContainerDark,
+    onPrimaryContainer = BikeBlueOnContainerDark,
+    secondary = BikeOrangeSecondaryDark,
+    onSecondary = BikeOrangeOnSecondaryDark,
+    secondaryContainer = BikeOrangeContainerDark,
+    onSecondaryContainer = BikeOrangeOnContainerDark,
+    tertiary = BikeTealTertiary,
+    onTertiary = BikeTealOnTertiary,
+    background = BikeBackgroundDark,
+    surface = BikeSurfaceDark,
+    surfaceVariant = BikeSurfaceVariantDark,
+    onBackground = BikeOnSurfaceDark,
+    onSurface = BikeOnSurfaceDark,
+    onSurfaceVariant = BikeOnSurfaceVariantDark,
+    error = StatusError
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primary = BikeBluePrimary,
+    onPrimary = BikeBlueOnPrimary,
+    primaryContainer = BikeBlueContainer,
+    onPrimaryContainer = BikeBlueOnContainer,
+    secondary = BikeOrangeSecondary,
+    onSecondary = BikeOrangeOnSecondary,
+    secondaryContainer = BikeOrangeContainer,
+    onSecondaryContainer = BikeOrangeOnContainer,
+    tertiary = BikeTealTertiary,
+    onTertiary = BikeTealOnTertiary,
+    background = BikeBackgroundLight,
+    surface = BikeSurfaceLight,
+    surfaceVariant = BikeSurfaceVariantLight,
+    onBackground = BikeOnSurfaceLight,
+    onSurface = BikeOnSurfaceLight,
+    onSurfaceVariant = BikeOnSurfaceVariantLight,
+    outline = BikeOutlineLight,
+    error = StatusError
 )
 
 @Composable
 fun BikeSupportTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // Dimatikan secara default agar warna brand BikeSupport konsisten di semua perangkat
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -45,7 +63,6 @@ fun BikeSupportTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
