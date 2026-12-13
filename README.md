@@ -34,6 +34,8 @@ Berikut adalah linimasa pengembangan proyek **BikeSupport** yang direkonstruksi 
 - **Setup Proyek Android, Dependensi Gradle, & Manifest** (`2e69c47`): Inisialisasi proyek Android Jetpack Compose (`com.example.bikesupport`), konfigurasi dependensi (Retrofit, OkHttp, Preferences DataStore, Navigation Compose, Coil, Material Icons), penyesuaian `minSdk 24`, serta penambahan izin jaringan dan `usesCleartextTraffic` pada `AndroidManifest.xml`.
 - **Struktur Package MVVM & Berkas Fondasi** (`fc08c00`..`b90a961`): Penyusunan struktur package arsitektur MVVM (`data`, `navigation`, `ui`, `util`) serta implementasi 4 file fondasi bersama (`ApiResponse.kt` beserta `ErrorResponse`, `Constants.kt`, `FormatUtils.kt`, dan `UiState.kt`).
 - **Lapisan Data Autentikasi, DataStore Token, & Auto Refresh JWT (Tahap 5A)** (`0a769f3`..`ccb8f20`): Implementasi penuh lapisan data autentikasi meliputi `TokenManager` berbasis Preferences DataStore (termasuk pemindahan ke package `data/local`), seluruh model `AuthDto`, kontrak endpoint `AuthApiService`, penyisipan Bearer token via `AuthInterceptor`, mekanisme *Auto Refresh Token* pada HTTP `401` melalui `TokenAuthenticator`, konfigurasi singleton `RetrofitClient`, serta `AuthRepository`.
+- **Konfigurasi Resource UI Autentikasi (`strings.xml` & `dimens.xml`)** (`163026a`..`acbb0fd`): Penambahan seluruh teks antarmuka modul autentikasi (Splash, Login, Register, validasi form, dan aksesibilitas) pada `strings.xml` serta standar ukuran *padding* dan *spacing* pada `dimens.xml`.
+📅 **Minggu 2 (12 Desember 2026 – 18 Desember 2026)**
 
 ## 5. Tabel Pembaruan Progres Fitur
 
