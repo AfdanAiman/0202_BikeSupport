@@ -38,6 +38,8 @@ Berikut adalah linimasa pengembangan proyek **BikeSupport** yang direkonstruksi 
 
 📅 **Minggu 2 (12 Desember 2026 – 18 Desember 2026)**
 - **Implementasi `AuthViewModel`, `SplashScreen`, & `LoginScreen` (Tahap 5B)** (`0594b90`): Pembangunan pengelola *state* autentikasi (`AuthViewModel`) berbasis `StateFlow` dan `ViewModelProvider.Factory`, layar pengecekan sesi otomatis (`SplashScreen`), serta layar masuk (`LoginScreen`) lengkap dengan validasi form lokal dan pemisahan navigasi peran.
+- **Penyelesaian `RegisterScreen` & Integrasi Navigasi Autentikasi (Tahap 5B)** (`738d9f8`, `5e08b93`): Implementasi registrasi pelanggan (`RegisterScreen`), konfigurasi `Navigation Compose` (`Routes` & `BikeSupportNavGraph`), pemisahan rute peran Admin/Customer, serta pengujian penuh alur sesi hingga Logout.
+- **Konfigurasi Tema Material 3 & Sanitasi Input Email (Tahap 6 — Langkah 1)** (`bf9c822`): Pembaruan skema warna identitas BikeSupport (`Color.kt` & `Theme.kt`) dengan `dynamicColor = false` serta penambahan sanitasi karakter spasi/Tab pada kolom email di `LoginScreen` dan `RegisterScreen`.
 
 ## 5. Tabel Pembaruan Progres Fitur
 
