@@ -1,53 +1,60 @@
 package com.example.bikesupport.data.remote.dto
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class LoginRequest(
-    @SerializedName("email")
+    @SerialName("email")
     val email: String,
-    @SerializedName("password")
+    @SerialName("password")
     val password: String
 )
 
+@Serializable
 data class RegisterRequest(
-    @SerializedName("name")
+    @SerialName("name")
     val name: String,
-    @SerializedName("email")
+    @SerialName("email")
     val email: String,
-    @SerializedName("password")
+    @SerialName("password")
     val password: String
 )
 
+@Serializable
 data class RefreshTokenRequest(
-    @SerializedName("refresh_token")
+    @SerialName("refresh_token")
     val refreshToken: String
 )
 
+@Serializable
 data class UserDto(
-    @SerializedName("id")
+    @SerialName("id")
     val id: Int = 0,
-    @SerializedName("name")
+    @SerialName("name")
     val name: String = "",
-    @SerializedName("email")
+    @SerialName("email")
     val email: String = "",
-    @SerializedName("role")
+    @SerialName("role")
     val role: String = "",
-    @SerializedName("status")
+    @SerialName("status")
     val status: String = ""
 )
 
+@Serializable
 data class AuthData(
-    @SerializedName("access_token")
+    @SerialName("access_token")
     val accessToken: String = "",
-    @SerializedName("refresh_token")
+    @SerialName("refresh_token")
     val refreshToken: String = "",
-    @SerializedName("user")
+    @SerialName("user")
     val user: UserDto? = null
 )
 
+@Serializable
 data class RefreshData(
-    @SerializedName("access_token")
+    @SerialName("access_token")
     val accessToken: String = "",
-    @SerializedName("refresh_token")
+    @SerialName("refresh_token")
     val refreshToken: String? = null
 )

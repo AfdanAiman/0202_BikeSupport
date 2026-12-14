@@ -1,7 +1,7 @@
 package com.example.bikesupport.util
 
 import com.example.bikesupport.data.remote.dto.ErrorResponse
-import com.google.gson.Gson
+import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
 import java.text.NumberFormat
@@ -14,7 +14,11 @@ object FormatUtils {
         .setRegion("ID")
         .build()
 
-    private val gson = Gson()
+    private val json: Json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+        coerceInputValues = true
+    }
 
     /**
      * Memformat angka harga menjadi format Rupiah Indonesia, misal: Rp 150.000
@@ -68,8 +72,8 @@ object FormatUtils {
     fun parseErrorBody(rawErrorBody: String?, fallback: String = "Permintaan gagal diproses."): String {
         if (rawErrorBody.isNullOrBlank()) return fallback
         return try {
-            val parsed = gson.fromJson(rawErrorBody, ErrorResponse::class.java)
-            parsed?.message?.takeIf { it.isNotBlank() } ?: fallback
+            val parsed = json.decodeFromString<ErrorResponse>(rawErrorBody)
+            parsed.message?.takeIf { it.isNotBlank() } ?: fallback
         } catch (_: Exception) {
             fallback
         }
