@@ -18,6 +18,7 @@ import android.widget.Toast
 
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.bikesupport.navigation.BikeSupportNavGraph
 import com.example.bikesupport.ui.auth.AuthViewModel
 import com.example.bikesupport.ui.auth.LoginScreen
 
@@ -28,28 +29,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             BikeSupportTheme {
-                val context = LocalContext.current
-                val authViewModel: AuthViewModel = viewModel(
-                    factory = AuthViewModel.provideFactory(context)
-                )
-
-                LoginScreen(
-                    authViewModel = authViewModel,
-                    onNavigateToRegister = {
-                        Toast.makeText(context, "Pindah ke Register (belum dibuat)", Toast.LENGTH_SHORT).show()
-                    },
-                    onNavigateToAdminHome = {
-                        Toast.makeText(context, "Login BERHASIL sebagai Admin!", Toast.LENGTH_LONG).show()
-                    },
-                    onNavigateToCustomerHome = {
-                        Toast.makeText(context, "Login BERHASIL sebagai Customer!", Toast.LENGTH_LONG).show()
-                    }
-                )
+                BikeSupportNavGraph()
             }
         }
     }
 }
-
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
     Text(

@@ -35,5 +35,20 @@
     <string name="hide_password">Sembunyikan kata sandi</string>
     <string name="btn_logout">Keluar</string>
 
+    <!-- Komponen Umum & Dialog -->
+    <string name="cd_back">Kembali</string>
+    <string name="loading_data">Memuat data...</string>
+    <string name="empty_data_title">Belum ada data</string>
+    <string name="btn_cancel">Batal</string>
+    <string name="btn_confirm">Ya, Lanjutkan</string>
+
+    <!-- Label Tab Bottom Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_products">Produk</string>
+    <string name="nav_catalog">Katalog</string>
+    <string name="nav_cart">Keranjang</string>
+    <string name="nav_orders">Pesanan</string>
+    <string name="nav_profile">Profil</string>
+
 
 </resources>
