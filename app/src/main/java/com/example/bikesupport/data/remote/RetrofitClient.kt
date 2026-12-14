@@ -11,6 +11,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
+import com.example.bikesupport.data.remote.api.CategoryApiService
 
 /**
  * Penyedia Singleton untuk TokenManager, OkHttpClient, dan Retrofit di seluruh aplikasi.
@@ -38,6 +39,10 @@ object RetrofitClient {
                 tokenManagerInstance = it
             }
         }
+    }
+
+    fun getCategoryApiService(context: Context): CategoryApiService {
+        return getRetrofit(context).create(CategoryApiService::class.java)
     }
 
     private fun createLoggingInterceptor(): HttpLoggingInterceptor {
