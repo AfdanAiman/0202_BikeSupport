@@ -15,6 +15,7 @@ import com.example.bikesupport.ui.auth.LoginScreen
 import com.example.bikesupport.ui.auth.RegisterScreen
 import com.example.bikesupport.ui.auth.SplashScreen
 import com.example.bikesupport.ui.customer.CustomerMainScreen
+import com.example.bikesupport.ui.admin.category.AdminCategoryScreen
 
 @Composable
 fun BikeSupportNavGraph(
@@ -91,6 +92,11 @@ fun BikeSupportNavGraph(
                 userName = session.userName,
                 userEmail = session.userEmail,
                 userRole = session.userRole,
+                onNavigateToCategories = {
+                    navController.navigate(Routes.ADMIN_CATEGORIES) {
+                        launchSingleTop = true
+                    }
+                },
                 onLogout = {
                     authViewModel.logout {
                         navController.navigate(Routes.LOGIN) {
@@ -99,6 +105,12 @@ fun BikeSupportNavGraph(
                         }
                     }
                 }
+            )
+        }
+
+        composable(Routes.ADMIN_CATEGORIES) {                   // <-- tambahkan rute baru
+            AdminCategoryScreen(
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 

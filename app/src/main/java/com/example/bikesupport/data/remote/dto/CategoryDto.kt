@@ -19,22 +19,25 @@ data class CategoryDto(
     @SerialName("extra_attributes")
     val extraAttributes: JsonElement? = null
 ) {
-    /**
-     * Mengekstrak daftar nama atribut dinamis dari kolom JSON extra_attributes
-     * agar aman dibaca baik berupa JSON Array maupun JSON Object.
-     */
-    fun extractExtraAttributes(): List<String> {
+    fun extractExtraAttributesMap(): Map<String, String> {
         return when (val element = extraAttributes) {
+            is JsonObject -> element.entries.mapNotNull { (key, value) ->
+                val cleanKey = key.trim()
+                if (cleanKey.isEmpty()) return@mapNotNull null
+                val cleanVal = (value as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+                cleanKey to cleanVal
+            }.toMap()
             is JsonArray -> element.mapNotNull { item ->
-                (item as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
-            }
-            is JsonObject -> element.keys.map { it.trim() }.filter { it.isNotEmpty() }
-            is JsonPrimitive -> element.contentOrNull
-                ?.split(",")
-                ?.map { it.trim() }
-                ?.filter { it.isNotEmpty() }
-                ?: emptyList()
-            else -> emptyList()
+                val text = (item as? JsonPrimitive)?.contentOrNull?.trim()
+                if (text.isNullOrEmpty()) null else text to ""
+            }.toMap()
+            else -> emptyMap()
+        }
+    }
+
+    fun extractExtraAttributes(): List<String> {
+        return extractExtraAttributesMap().map { (k, v) ->
+            if (v.isNotEmpty()) "$k: $v" else k
         }
     }
 }
@@ -46,5 +49,5 @@ data class CategoryRequest(
     @SerialName("description")
     val description: String? = null,
     @SerialName("extra_attributes")
-    val extraAttributes: List<String>? = null
+    val extraAttributes: Map<String, String>? = null
 )

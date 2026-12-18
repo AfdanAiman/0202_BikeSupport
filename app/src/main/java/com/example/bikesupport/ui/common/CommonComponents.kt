@@ -2,15 +2,21 @@ package com.example.bikesupport.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material3.AlertDialog
@@ -21,6 +27,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +42,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -305,4 +315,112 @@ fun ConfirmActionDialog(
             }
         }
     )
+}
+
+/**
+ * Model pasangan Key-Value untuk input atribut dinamis.
+ */
+data class KeyValuePair(
+    val key: String = "",
+    val value: String = ""
+)
+
+/**
+ * Komponen input pasangan Key-Value dinamis yang ramah pengguna awam.
+ * Dipakai ulang pada Kategori, Produk, Mutasi Stok, dan Checkout Pesanan.
+ */
+@Composable
+fun DynamicKeyValueInput(
+    items: List<KeyValuePair>,
+    onItemsChange: (List<KeyValuePair>) -> Unit,
+    modifier: Modifier = Modifier,
+    title: String = stringResource(R.string.attr_section_title),
+    keyLabel: String = stringResource(R.string.attr_key_label),
+    valueLabel: String = stringResource(R.string.attr_value_label),
+    addButtonText: String = stringResource(R.string.btn_add_attribute),
+    enabled: Boolean = true
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        items.forEachIndexed { index, pair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = pair.key,
+                    onValueChange = { newKey ->
+                        val updated = items.toMutableList()
+                        updated[index] = pair.copy(key = newKey)
+                        onItemsChange(updated)
+                    },
+                    label = { Text(keyLabel) },
+                    singleLine = true,
+                    enabled = enabled,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Next
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+
+                OutlinedTextField(
+                    value = pair.value,
+                    onValueChange = { newValue ->
+                        val updated = items.toMutableList()
+                        updated[index] = pair.copy(value = newValue)
+                        onItemsChange(updated)
+                    },
+                    label = { Text(valueLabel) },
+                    singleLine = true,
+                    enabled = enabled,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        imeAction = ImeAction.Done
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+
+                IconButton(
+                    onClick = {
+                        val updated = items.toMutableList()
+                        updated.removeAt(index)
+                        onItemsChange(updated)
+                    },
+                    enabled = enabled
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.cd_remove_attribute),
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        }
+
+        OutlinedButton(
+            onClick = { onItemsChange(items + KeyValuePair()) },
+            enabled = enabled,
+            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(text = addButtonText)
+        }
+    }
 }

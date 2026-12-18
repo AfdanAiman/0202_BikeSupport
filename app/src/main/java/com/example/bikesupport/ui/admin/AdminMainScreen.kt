@@ -41,12 +41,17 @@ import com.example.bikesupport.ui.common.BikeSupportTopBar
 import com.example.bikesupport.ui.common.ConfirmActionDialog
 import com.example.bikesupport.ui.common.EmptyStateView
 import com.example.bikesupport.ui.common.StatusBadge
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.width
 
 @Composable
 fun AdminMainScreen(
     userName: String,
     userEmail: String,
     userRole: String,
+    onNavigateToCategories: () -> Unit,
     onLogout: () -> Unit
 ) {
     val tabNavController = rememberNavController()
@@ -84,11 +89,38 @@ fun AdminMainScreen(
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Routes.ADMIN_DASHBOARD) {
-                EmptyStateView(
-                    title = "Dashboard Admin",
-                    subtitle = "Ringkasan statistik toko & pintasan modul CRUDS akan dibangun di Tahap 7 & 9.",
-                    icon = Icons.Default.Dashboard
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(dimensionResource(R.dimen.padding_large)),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Dashboard Admin",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
+                    Text(
+                        text = "Pintasan Manajemen Toko",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_large)))
+                    OutlinedButton(
+                        onClick = onNavigateToCategories,
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(dimensionResource(R.dimen.button_height))
+                    ) {
+                        Icon(imageVector = Icons.Default.Category, contentDescription = null)
+                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_small)))
+                        Text(text = stringResource(R.string.title_admin_categories))
+                    }
+                }
             }
 
             composable(Routes.ADMIN_PRODUCTS) {
@@ -118,6 +150,8 @@ fun AdminMainScreen(
         }
     }
 }
+
+
 
 @Composable
 private fun AdminProfilePlaceholder(

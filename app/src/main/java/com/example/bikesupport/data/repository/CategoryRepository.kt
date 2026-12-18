@@ -32,12 +32,16 @@ class CategoryRepository(
     suspend fun createCategory(
         name: String,
         description: String?,
-        extraAttributes: List<String>?
+        extraAttributes: Map<String, String>?
     ): Result<CategoryDto> {
         return try {
             val cleanedAttrs = extraAttributes
-                ?.map { it.trim() }
-                ?.filter { it.isNotEmpty() }
+                ?.entries
+                ?.mapNotNull { (k, v) ->
+                    val key = k.trim()
+                    if (key.isEmpty()) null else key to v.trim()
+                }
+                ?.toMap()
                 ?.takeIf { it.isNotEmpty() }
 
             val response = categoryApiService.createCategory(
@@ -67,12 +71,16 @@ class CategoryRepository(
         id: Int,
         name: String,
         description: String?,
-        extraAttributes: List<String>?
+        extraAttributes: Map<String, String>?
     ): Result<CategoryDto> {
         return try {
             val cleanedAttrs = extraAttributes
-                ?.map { it.trim() }
-                ?.filter { it.isNotEmpty() }
+                ?.entries
+                ?.mapNotNull { (k, v) ->
+                    val key = k.trim()
+                    if (key.isEmpty()) null else key to v.trim()
+                }
+                ?.toMap()
                 ?.takeIf { it.isNotEmpty() }
 
             val response = categoryApiService.updateCategory(
