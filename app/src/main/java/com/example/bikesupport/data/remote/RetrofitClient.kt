@@ -12,6 +12,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 import com.example.bikesupport.data.remote.api.CategoryApiService
+import com.example.bikesupport.data.remote.api.ProductApiService
 
 /**
  * Penyedia Singleton untuk TokenManager, OkHttpClient, dan Retrofit di seluruh aplikasi.
@@ -69,6 +70,22 @@ object RetrofitClient {
             .addConverterFactory(json.asConverterFactory(jsonContentType))
             .build()
             .create(AuthApiService::class.java)
+    }
+
+    fun getProductApiService(context: Context): ProductApiService {
+        return getRetrofit(context).create(ProductApiService::class.java)
+    }
+
+    fun resolveImageUrl(imageUrl: String?): String? {
+        if (imageUrl.isNullOrBlank()) return null
+        if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
+            return imageUrl
+        }
+        val serverBase = Constants.BASE_API_URL
+            .substringBefore("/api")
+            .trimEnd('/')
+        val normalizedPath = if (imageUrl.startsWith("/")) imageUrl else "/$imageUrl"
+        return "$serverBase$normalizedPath"
     }
 
     fun getRetrofit(context: Context): Retrofit {
