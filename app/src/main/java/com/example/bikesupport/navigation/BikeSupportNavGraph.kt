@@ -16,6 +16,7 @@ import com.example.bikesupport.ui.auth.RegisterScreen
 import com.example.bikesupport.ui.auth.SplashScreen
 import com.example.bikesupport.ui.customer.CustomerMainScreen
 import com.example.bikesupport.ui.admin.category.AdminCategoryScreen
+import com.example.bikesupport.ui.admin.product.AdminProductScreen
 
 @Composable
 fun BikeSupportNavGraph(
@@ -97,6 +98,11 @@ fun BikeSupportNavGraph(
                         launchSingleTop = true
                     }
                 },
+                onNavigateToProducts = {
+                    navController.navigate(Routes.ADMIN_PRODUCTS) {
+                        launchSingleTop = true
+                    }
+                },
                 onLogout = {
                     authViewModel.logout {
                         navController.navigate(Routes.LOGIN) {
@@ -105,6 +111,14 @@ fun BikeSupportNavGraph(
                         }
                     }
                 }
+            )
+        }
+
+
+
+        composable(Routes.ADMIN_PRODUCTS) {
+            AdminProductScreen(
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 

@@ -7,14 +7,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,15 +39,12 @@ import com.example.bikesupport.R
 import com.example.bikesupport.navigation.BikeSupportBottomBar
 import com.example.bikesupport.navigation.Routes
 import com.example.bikesupport.navigation.adminBottomNavItems
+import com.example.bikesupport.ui.admin.product.AdminProductScreen
 import com.example.bikesupport.ui.common.BadgeType
 import com.example.bikesupport.ui.common.BikeSupportTopBar
 import com.example.bikesupport.ui.common.ConfirmActionDialog
 import com.example.bikesupport.ui.common.EmptyStateView
 import com.example.bikesupport.ui.common.StatusBadge
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.foundation.layout.width
 
 @Composable
 fun AdminMainScreen(
@@ -52,6 +52,7 @@ fun AdminMainScreen(
     userEmail: String,
     userRole: String,
     onNavigateToCategories: () -> Unit,
+    onNavigateToProducts: () -> Unit,
     onLogout: () -> Unit
 ) {
     val tabNavController = rememberNavController()
@@ -66,7 +67,11 @@ fun AdminMainScreen(
     }
 
     Scaffold(
-        topBar = { BikeSupportTopBar(title = currentTitle) },
+        topBar = {
+            if (currentRoute != Routes.ADMIN_PRODUCTS) {
+                BikeSupportTopBar(title = currentTitle)
+            }
+        },
         bottomBar = {
             BikeSupportBottomBar(
                 items = adminBottomNavItems,
@@ -83,10 +88,16 @@ fun AdminMainScreen(
             )
         }
     ) { innerPadding ->
+        val navHostModifier = if (currentRoute == Routes.ADMIN_PRODUCTS) {
+            Modifier.padding(bottom = innerPadding.calculateBottomPadding())
+        } else {
+            Modifier.padding(innerPadding)
+        }
+
         NavHost(
             navController = tabNavController,
             startDestination = Routes.ADMIN_DASHBOARD,
-            modifier = Modifier.padding(innerPadding)
+            modifier = navHostModifier
         ) {
             composable(Routes.ADMIN_DASHBOARD) {
                 Column(
@@ -120,15 +131,23 @@ fun AdminMainScreen(
                         Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_small)))
                         Text(text = stringResource(R.string.title_admin_categories))
                     }
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
+                    OutlinedButton(
+                        onClick = onNavigateToProducts,
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(dimensionResource(R.dimen.button_height))
+                    ) {
+                        Icon(imageVector = Icons.Default.Inventory2, contentDescription = null)
+                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_small)))
+                        Text(text = stringResource(R.string.title_admin_products))
+                    }
                 }
             }
 
             composable(Routes.ADMIN_PRODUCTS) {
-                EmptyStateView(
-                    title = "Kelola Produk & Inventori",
-                    subtitle = "Daftar sparepart, kategori, dan stok akan dibangun di Tahap 7.",
-                    icon = Icons.Default.Inventory2
-                )
+                AdminProductScreen(onNavigateBack = null)
             }
 
             composable(Routes.ADMIN_ORDERS) {
@@ -150,8 +169,6 @@ fun AdminMainScreen(
         }
     }
 }
-
-
 
 @Composable
 private fun AdminProfilePlaceholder(

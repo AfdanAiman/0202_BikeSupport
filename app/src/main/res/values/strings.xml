@@ -75,5 +75,30 @@
     <string name="cd_remove_attribute">Hapus baris atribut</string>
     <string name="attr_incomplete_error">Lengkapi Nama dan Isi pada setiap baris atribut, atau hapus baris yang kosong.</string>
 
+    <!-- Modul Kelola Produk -->
+    <string name="title_admin_products">Kelola Produk</string>
+    <string name="add_product">Tambah Produk</string>
+    <string name="edit_product">Ubah Produk</string>
+    <string name="search_product_hint">Cari nama produk atau kategori...</string>
+    <string name="empty_product_title">Belum Ada Produk</string>
+    <string name="empty_product_subtitle">Tekan tombol + di kanan bawah untuk menambahkan suku cadang baru.</string>
+    <string name="product_name_label">Nama Produk *</string>
+    <string name="product_category_label">Kategori *</string>
+    <string name="product_desc_label">Deskripsi (Opsional)</string>
+    <string name="product_price_label">Harga (Rp) *</string>
+    <string name="product_stock_label">Stok *</string>
+    <string name="product_min_stock_label">Min. Stok *</string>
+    <string name="product_specs_title">Spesifikasi Produk (Opsional)</string>
+    <string name="product_spec_key_label">Nama Spesifikasi</string>
+    <string name="product_spec_value_label">Nilai</string>
+    <string name="btn_add_spec">Tambah Spesifikasi</string>
+    <string name="btn_pick_photo">Pilih Foto Produk</string>
+    <string name="btn_change_photo">Ganti Foto Produk</string>
+    <string name="product_name_required">Nama produk wajib diisi.</string>
+    <string name="product_category_required">Kategori produk wajib dipilih.</string>
+    <string name="product_price_invalid">Harga produk harus berupa angka lebih dari 0.</string>
+    <string name="product_stock_invalid">Stok harus berupa bilangan bulat minimal 0.</string>
+    <string name="product_min_stock_invalid">Batas minimum stok harus berupa bilangan bulat minimal 0.</string>
+
 
 </resources>
