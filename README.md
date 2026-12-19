@@ -45,7 +45,7 @@ Berikut adalah linimasa pengembangan proyek **BikeSupport** yang direkonstruksi 
 - **Lapisan Data Modul Kelola Kategori Admin (Tahap 7A — Langkah 1)** (`6086759`): Pembangunan fondasi data kategori meliputi `CategoryDto` (termasuk parsing kolom JSON `extra_attributes`), kontrak endpoint `CategoryApiService`, penambahan service pada `RetrofitClient`, `CategoryRepository`, serta pembaruan `minSdk` ke 36.
 - **Penyelesaian CRUDS Kelola Kategori Admin & Komponen Dinamis (Tahap 7A)** (`a23d0e3`): Implementasi penuh CRUDS Kategori (`CategoryViewModel` dengan *debounce* pencarian 400ms, `AdminCategoryScreen`, konfirmasi hapus, integrasi rute `ADMIN_CATEGORIES`, dan pintasan di `AdminMainScreen`), penyesuaian format `extra_attributes` menjadi objek JSON *key-value* (`Map<String, String>`), serta pembuatan komponen pakai ulang `DynamicKeyValueInput` di `CommonComponents.kt`.
 
-### Minggu 3
+📅 **Minggu 3 (19 Desember 2026 – 26 Desember 2026)**
 - **Penyelesaian CRUDS Kelola Produk Admin & Unggah Foto Lokal (Tahap 7B)** (`2eeadf4`): Implementasi `FileStorageHelper` (salin foto dari *Photo Picker* ke `context.filesDir`), lapisan data Produk (`ProductDto`, `ProductApiService` dengan `multipart/form-data`, `ProductRepository`, serta `resolveImageUrl` di `RetrofitClient`), `ProductViewModel` (*debounce* pencarian 400ms & pemuatan daftar kategori), `AdminProductScreen` (tampilan foto via Coil, badge indikator stok menipis, form Tambah/Edit dengan *Photo Picker* + pakai ulang `DynamicKeyValueInput` untuk `product_attributes`, dan konfirmasi hapus), serta integrasi penuh pada tab bawah `Produk`, pintasan Dashboard di `AdminMainScreen`, dan perbaikan rute di `BikeSupportNavGraph`.
 
 ## 5. Tabel Pembaruan Progres Fitur
