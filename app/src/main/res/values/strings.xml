@@ -100,5 +100,28 @@
     <string name="product_stock_invalid">Stok harus berupa bilangan bulat minimal 0.</string>
     <string name="product_min_stock_invalid">Batas minimum stok harus berupa bilangan bulat minimal 0.</string>
 
+    <!-- Modul Kelola Stok & Mutasi Gudang -->
+    <string name="title_admin_stock">Kelola Stok</string>
+    <string name="tab_stock_status">Status Stok</string>
+    <string name="tab_stock_history">Riwayat Mutasi</string>
+    <string name="search_stock_hint">Cari nama produk atau keterangan mutasi...</string>
+    <string name="add_stock_movement">Catat Mutasi Stok</string>
+    <string name="edit_stock_movement">Ubah Mutasi Stok</string>
+    <string name="edit_min_stock_title">Ubah Batas Minimum Stok</string>
+    <string name="stock_product_label">Pilih Produk *</string>
+    <string name="stock_type_label">Tipe Mutasi *</string>
+    <string name="stock_qty_label">Jumlah *</string>
+    <string name="stock_notes_label">Keterangan (Opsional)</string>
+    <string name="stock_extra_title">Atribut Tambahan (Opsional)</string>
+    <string name="stock_extra_key_label">Label (cth. Supplier)</string>
+    <string name="stock_extra_value_label">Nilai</string>
+    <string name="btn_add_stock_attr">Tambah Atribut</string>
+    <string name="empty_stock_product_title">Belum Ada Data Stok</string>
+    <string name="empty_stock_product_subtitle">Tambahkan produk terlebih dahulu pada menu Kelola Produk.</string>
+    <string name="empty_stock_history_title">Belum Ada Riwayat Mutasi</string>
+    <string name="empty_stock_history_subtitle">Tekan tombol + untuk mencatat mutasi stok masuk atau keluar.</string>
+    <string name="stock_product_required">Produk wajib dipilih.</string>
+    <string name="stock_qty_invalid">Jumlah mutasi harus berupa bilangan bulat minimal 1.</string>
+
 
 </resources>
