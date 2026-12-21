@@ -47,6 +47,7 @@ import com.example.bikesupport.ui.common.EmptyStateView
 import com.example.bikesupport.ui.common.StatusBadge
 import androidx.compose.material.icons.filled.SwapVert
 import com.example.bikesupport.ui.admin.order.AdminOrderScreen
+import androidx.compose.material.icons.filled.People
 
 @Composable
 fun AdminMainScreen(
@@ -56,6 +57,7 @@ fun AdminMainScreen(
     onNavigateToCategories: () -> Unit,
     onNavigateToProducts: () -> Unit,
     onNavigateToStock: () -> Unit,
+    onNavigateToUsers: () -> Unit,
     onLogout: () -> Unit
 ) {
     val tabNavController = rememberNavController()
@@ -159,6 +161,19 @@ fun AdminMainScreen(
                         Icon(imageVector = Icons.Default.SwapVert, contentDescription = null)
                         Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_small)))
                         Text(text = stringResource(R.string.title_admin_stock))
+                    }
+
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
+                    OutlinedButton(
+                        onClick = onNavigateToUsers,
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(dimensionResource(R.dimen.button_height))
+                    ) {
+                        Icon(imageVector = Icons.Default.People, contentDescription = null)
+                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_small)))
+                        Text(text = stringResource(R.string.title_admin_users))
                     }
                 }
             }

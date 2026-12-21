@@ -10,14 +10,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.bikesupport.ui.admin.AdminMainScreen
+import com.example.bikesupport.ui.admin.category.AdminCategoryScreen
+import com.example.bikesupport.ui.admin.product.AdminProductScreen
+import com.example.bikesupport.ui.admin.stock.AdminStockScreen
+import com.example.bikesupport.ui.admin.user.AdminUserScreen
 import com.example.bikesupport.ui.auth.AuthViewModel
 import com.example.bikesupport.ui.auth.LoginScreen
 import com.example.bikesupport.ui.auth.RegisterScreen
 import com.example.bikesupport.ui.auth.SplashScreen
 import com.example.bikesupport.ui.customer.CustomerMainScreen
-import com.example.bikesupport.ui.admin.category.AdminCategoryScreen
-import com.example.bikesupport.ui.admin.product.AdminProductScreen
-import com.example.bikesupport.ui.admin.stock.AdminStockScreen
 
 @Composable
 fun BikeSupportNavGraph(
@@ -109,6 +110,11 @@ fun BikeSupportNavGraph(
                         launchSingleTop = true
                     }
                 },
+                onNavigateToUsers = {
+                    navController.navigate(Routes.ADMIN_USERS) {
+                        launchSingleTop = true
+                    }
+                },
                 onLogout = {
                     authViewModel.logout {
                         navController.navigate(Routes.LOGIN) {
@@ -119,14 +125,12 @@ fun BikeSupportNavGraph(
                 }
             )
         }
-        composable(Routes.ADMIN_STOCK) {
-            AdminStockScreen(
+
+        composable(Routes.ADMIN_CATEGORIES) {
+            AdminCategoryScreen(
                 onNavigateBack = { navController.popBackStack() }
             )
         }
-
-
-
 
         composable(Routes.ADMIN_PRODUCTS) {
             AdminProductScreen(
@@ -134,8 +138,14 @@ fun BikeSupportNavGraph(
             )
         }
 
-        composable(Routes.ADMIN_CATEGORIES) {                   // <-- tambahkan rute baru
-            AdminCategoryScreen(
+        composable(Routes.ADMIN_STOCK) {
+            AdminStockScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.ADMIN_USERS) {
+            AdminUserScreen(
                 onNavigateBack = { navController.popBackStack() }
             )
         }
