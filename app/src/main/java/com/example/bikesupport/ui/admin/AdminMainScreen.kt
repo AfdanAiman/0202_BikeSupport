@@ -46,6 +46,7 @@ import com.example.bikesupport.ui.common.ConfirmActionDialog
 import com.example.bikesupport.ui.common.EmptyStateView
 import com.example.bikesupport.ui.common.StatusBadge
 import androidx.compose.material.icons.filled.SwapVert
+import com.example.bikesupport.ui.admin.order.AdminOrderScreen
 
 @Composable
 fun AdminMainScreen(
@@ -68,9 +69,11 @@ fun AdminMainScreen(
         else -> stringResource(R.string.nav_dashboard)
     }
 
+    val hasOwnTopBar = currentRoute == Routes.ADMIN_PRODUCTS || currentRoute == Routes.ADMIN_ORDERS
+
     Scaffold(
         topBar = {
-            if (currentRoute != Routes.ADMIN_PRODUCTS) {
+            if (!hasOwnTopBar) {
                 BikeSupportTopBar(title = currentTitle)
             }
         },
@@ -90,7 +93,7 @@ fun AdminMainScreen(
             )
         }
     ) { innerPadding ->
-        val navHostModifier = if (currentRoute == Routes.ADMIN_PRODUCTS) {
+        val navHostModifier = if (hasOwnTopBar) {
             Modifier.padding(bottom = innerPadding.calculateBottomPadding())
         } else {
             Modifier.padding(innerPadding)
@@ -165,11 +168,7 @@ fun AdminMainScreen(
             }
 
             composable(Routes.ADMIN_ORDERS) {
-                EmptyStateView(
-                    title = "Kelola Pesanan",
-                    subtitle = "Daftar pesanan masuk & pembaruan status akan dibangun di Tahap 7.",
-                    icon = Icons.Default.ReceiptLong
-                )
+                AdminOrderScreen(onNavigateBack = null)
             }
 
             composable(Routes.PROFILE) {

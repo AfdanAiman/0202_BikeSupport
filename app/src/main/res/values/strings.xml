@@ -123,5 +123,21 @@
     <string name="stock_product_required">Produk wajib dipilih.</string>
     <string name="stock_qty_invalid">Jumlah mutasi harus berupa bilangan bulat minimal 1.</string>
 
+    <!-- Modul Kelola Pesanan Admin -->
+    <string name="title_admin_orders">Kelola Pesanan</string>
+    <string name="search_order_hint">Cari nama, email, alamat, atau ID pesanan...</string>
+    <string name="empty_order_title">Belum Ada Pesanan</string>
+    <string name="empty_order_subtitle">Pesanan yang dibuat oleh pelanggan akan muncul di sini.</string>
+    <string name="order_detail_title">Detail &amp; Kelola Pesanan</string>
+    <string name="order_status_label">Status Pesanan</string>
+    <string name="order_payment_proof_title">Bukti Transfer</string>
+    <string name="order_no_payment_proof">Pelanggan belum mengunggah bukti transfer.</string>
+    <string name="order_items_title">Daftar Barang</string>
+    <string name="order_extra_title">Atribut Tambahan (Opsional)</string>
+    <string name="order_extra_key_label">Label (cth. No. Resi)</string>
+    <string name="order_extra_value_label">Nilai</string>
+    <string name="btn_add_order_attr">Tambah Atribut</string>
+    <string name="btn_manage_order">Detail &amp; Ubah Status</string>
+
 
 </resources>

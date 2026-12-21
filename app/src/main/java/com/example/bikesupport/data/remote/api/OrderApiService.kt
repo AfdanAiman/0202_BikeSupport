@@ -1,0 +1,57 @@
+package com.example.bikesupport.data.remote.api
+
+import com.example.bikesupport.data.remote.dto.ApiResponse
+import com.example.bikesupport.data.remote.dto.CreateOrderRequest
+import com.example.bikesupport.data.remote.dto.OrderDto
+import com.example.bikesupport.data.remote.dto.UpdateOrderAdminRequest
+import kotlinx.serialization.json.JsonElement
+import okhttp3.MultipartBody
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.Multipart
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Part
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+interface OrderApiService {
+
+    @GET("orders")
+    suspend fun getOrders(
+        @Query("search") search: String? = null,
+        @Query("status") status: String? = null
+    ): Response<ApiResponse<List<OrderDto>>>
+
+    @GET("orders/{id}")
+    suspend fun getOrderById(
+        @Path("id") id: Int
+    ): Response<ApiResponse<OrderDto>>
+
+    @POST("orders")
+    suspend fun createOrder(
+        @Body request: CreateOrderRequest
+    ): Response<ApiResponse<OrderDto>>
+
+    // Digunakan Admin untuk memperbarui status & extra_attributes (JSON)
+    @PUT("orders/{id}")
+    suspend fun updateOrderByAdmin(
+        @Path("id") id: Int,
+        @Body request: UpdateOrderAdminRequest
+    ): Response<ApiResponse<OrderDto>>
+
+    // Digunakan Customer di Tahap 8 untuk mengunggah foto bukti transfer (multipart)
+    @Multipart
+    @PUT("orders/{id}")
+    suspend fun uploadPaymentProof(
+        @Path("id") id: Int,
+        @Part paymentProof: MultipartBody.Part
+    ): Response<ApiResponse<OrderDto>>
+
+    @DELETE("orders/{id}")
+    suspend fun deleteOrder(
+        @Path("id") id: Int
+    ): Response<ApiResponse<JsonElement>>
+}

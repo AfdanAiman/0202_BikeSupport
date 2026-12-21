@@ -14,6 +14,7 @@ import java.util.concurrent.TimeUnit
 import com.example.bikesupport.data.remote.api.CategoryApiService
 import com.example.bikesupport.data.remote.api.ProductApiService
 import com.example.bikesupport.data.remote.api.StockApiService
+import com.example.bikesupport.data.remote.api.OrderApiService
 
 /**
  * Penyedia Singleton untuk TokenManager, OkHttpClient, dan Retrofit di seluruh aplikasi.
@@ -45,6 +46,10 @@ object RetrofitClient {
 
     fun getStockApiService(context: Context): StockApiService {
         return getRetrofit(context).create(StockApiService::class.java)
+    }
+
+    fun getOrderApiService(context: Context): OrderApiService {
+        return getRetrofit(context).create(OrderApiService::class.java)
     }
 
     fun getCategoryApiService(context: Context): CategoryApiService {
