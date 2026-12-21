@@ -19,6 +19,9 @@ import com.example.bikesupport.ui.auth.LoginScreen
 import com.example.bikesupport.ui.auth.RegisterScreen
 import com.example.bikesupport.ui.auth.SplashScreen
 import com.example.bikesupport.ui.customer.CustomerMainScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.example.bikesupport.ui.customer.catalog.CustomerProductDetailScreen
 
 @Composable
 fun BikeSupportNavGraph(
@@ -156,6 +159,11 @@ fun BikeSupportNavGraph(
                 userName = session.userName,
                 userEmail = session.userEmail,
                 userRole = session.userRole,
+                onProductClick = { productId ->
+                    navController.navigate(Routes.customerProductDetail(productId)) {
+                        launchSingleTop = true
+                    }
+                },
                 onLogout = {
                     authViewModel.logout {
                         navController.navigate(Routes.LOGIN) {
@@ -164,6 +172,18 @@ fun BikeSupportNavGraph(
                         }
                     }
                 }
+            )
+        }
+        composable(
+            route = Routes.CUSTOMER_PRODUCT_DETAIL,
+            arguments = listOf(
+                navArgument("productId") { type = NavType.IntType }
+            )
+        ) { backStackEntry ->
+            val productId = backStackEntry.arguments?.getInt("productId") ?: 0
+            CustomerProductDetailScreen(
+                productId = productId,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
     }

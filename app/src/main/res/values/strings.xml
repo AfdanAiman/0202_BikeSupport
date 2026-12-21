@@ -158,5 +158,17 @@
     <string name="btn_deactivate">Nonaktifkan</string>
     <string name="btn_activate">Aktifkan</string>
 
+    <!-- Modul Katalog & Detail Produk Customer -->
+    <string name="title_customer_catalog">Katalog Sparepart</string>
+    <string name="title_product_detail">Detail Produk</string>
+    <string name="search_catalog_hint">Cari nama sparepart sepeda...</string>
+    <string name="empty_catalog_title">Produk Tidak Ditemukan</string>
+    <string name="empty_catalog_subtitle">Belum ada sparepart yang tersedia pada katalog saat ini.</string>
+    <string name="product_description_title">Deskripsi Produk</string>
+    <string name="product_specs_title_C">Spesifikasi Produk</string>
+    <string name="product_no_description">Belum ada deskripsi untuk produk ini.</string>
+    <string name="btn_add_to_cart">Tambah ke Keranjang</string>
+    <string name="btn_out_of_stock">Stok Habis</string>
+
 
 </resources>

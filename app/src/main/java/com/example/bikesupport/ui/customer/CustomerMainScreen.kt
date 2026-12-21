@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +32,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.bikesupport.R
+import com.example.bikesupport.data.local.CartManager
 import com.example.bikesupport.navigation.BikeSupportBottomBar
 import com.example.bikesupport.navigation.Routes
 import com.example.bikesupport.navigation.customerBottomNavItems
@@ -41,12 +41,14 @@ import com.example.bikesupport.ui.common.BikeSupportTopBar
 import com.example.bikesupport.ui.common.ConfirmActionDialog
 import com.example.bikesupport.ui.common.EmptyStateView
 import com.example.bikesupport.ui.common.StatusBadge
+import com.example.bikesupport.ui.customer.catalog.CustomerCatalogScreen
 
 @Composable
 fun CustomerMainScreen(
     userName: String,
     userEmail: String,
     userRole: String,
+    onProductClick: (Int) -> Unit,
     onLogout: () -> Unit
 ) {
     val tabNavController = rememberNavController()
@@ -60,8 +62,14 @@ fun CustomerMainScreen(
         else -> stringResource(R.string.nav_catalog)
     }
 
+    val hasOwnTopBar = currentRoute == Routes.CUSTOMER_CATALOG
+
     Scaffold(
-        topBar = { BikeSupportTopBar(title = currentTitle) },
+        topBar = {
+            if (!hasOwnTopBar) {
+                BikeSupportTopBar(title = currentTitle)
+            }
+        },
         bottomBar = {
             BikeSupportBottomBar(
                 items = customerBottomNavItems,
@@ -78,23 +86,27 @@ fun CustomerMainScreen(
             )
         }
     ) { innerPadding ->
+        val navHostModifier = if (hasOwnTopBar) {
+            Modifier.padding(bottom = innerPadding.calculateBottomPadding())
+        } else {
+            Modifier.padding(innerPadding)
+        }
+
         NavHost(
             navController = tabNavController,
             startDestination = Routes.CUSTOMER_CATALOG,
-            modifier = Modifier.padding(innerPadding)
+            modifier = navHostModifier
         ) {
             composable(Routes.CUSTOMER_CATALOG) {
-                EmptyStateView(
-                    title = "Katalog Sparepart",
-                    subtitle = "Daftar produk, pencarian, dan filter kategori akan dibangun di Tahap 8.",
-                    icon = Icons.Default.Storefront
+                CustomerCatalogScreen(
+                    onProductClick = onProductClick
                 )
             }
 
             composable(Routes.CUSTOMER_CART) {
                 EmptyStateView(
                     title = "Keranjang Belanja",
-                    subtitle = "Daftar item belanja dan checkout akan dibangun di Tahap 8.",
+                    subtitle = "Daftar item belanja dan checkout akan diselesaikan di Tahap 8B.",
                     icon = Icons.Default.ShoppingCart
                 )
             }
@@ -102,7 +114,7 @@ fun CustomerMainScreen(
             composable(Routes.CUSTOMER_ORDERS) {
                 EmptyStateView(
                     title = "Riwayat Pesanan",
-                    subtitle = "Daftar dan pelacakan status pesanan Anda akan dibangun di Tahap 8.",
+                    subtitle = "Daftar dan unggah bukti pembayaran akan diselesaikan di Tahap 8C.",
                     icon = Icons.Default.ReceiptLong
                 )
             }
@@ -112,7 +124,10 @@ fun CustomerMainScreen(
                     userName = userName,
                     userEmail = userEmail,
                     userRole = userRole,
-                    onLogout = onLogout
+                    onLogout = {
+                        CartManager.clearCart()
+                        onLogout()
+                    }
                 )
             }
         }
