@@ -189,4 +189,15 @@
     <string name="btn_add_cart_attr">Tambah Catatan</string>
     <string name="btn_checkout">Buat Pesanan</string>
 
+    <!-- Modul Riwayat & Detail Pesanan Customer -->
+    <string name="title_customer_orders">Pesanan Saya</string>
+    <string name="title_customer_order_detail">Detail Pesanan</string>
+    <string name="customer_order_empty_title">Belum Ada Pesanan</string>
+    <string name="customer_order_empty_subtitle">Riwayat transaksi sparepart sepeda Anda akan tampil di sini.</string>
+    <string name="customer_order_upload_proof">Unggah Bukti Transfer</string>
+    <string name="customer_order_replace_proof">Ganti Bukti Transfer</string>
+    <string name="customer_order_proof_locked">Bukti transfer hanya dapat diunggah atau diubah saat status Menunggu Konfirmasi.</string>
+    <string name="customer_order_shipping_title">Alamat Pengiriman</string>
+    <string name="customer_order_extra_title">Catatan &amp; Info Pengiriman</string>
+
 </resources>

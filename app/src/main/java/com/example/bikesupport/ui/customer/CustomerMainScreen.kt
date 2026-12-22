@@ -43,12 +43,14 @@ import com.example.bikesupport.ui.common.EmptyStateView
 import com.example.bikesupport.ui.common.StatusBadge
 import com.example.bikesupport.ui.customer.catalog.CustomerCatalogScreen
 import com.example.bikesupport.ui.customer.cart.CustomerCartScreen
+import com.example.bikesupport.ui.customer.order.CustomerOrderScreen
 @Composable
 fun CustomerMainScreen(
     userName: String,
     userEmail: String,
     userRole: String,
     onProductClick: (Int) -> Unit,
+    onOrderClick: (Int) -> Unit,
     onLogout: () -> Unit
 ) {
     val tabNavController = rememberNavController()
@@ -62,7 +64,9 @@ fun CustomerMainScreen(
         else -> stringResource(R.string.nav_catalog)
     }
 
-    val hasOwnTopBar = currentRoute == Routes.CUSTOMER_CATALOG || currentRoute == Routes.CUSTOMER_CART
+    val hasOwnTopBar = currentRoute == Routes.CUSTOMER_CATALOG ||
+            currentRoute == Routes.CUSTOMER_CART ||
+            currentRoute == Routes.CUSTOMER_ORDERS
     Scaffold(
         topBar = {
             if (!hasOwnTopBar) {
@@ -126,10 +130,8 @@ fun CustomerMainScreen(
             }
 
             composable(Routes.CUSTOMER_ORDERS) {
-                EmptyStateView(
-                    title = "Riwayat Pesanan",
-                    subtitle = "Daftar dan unggah bukti pembayaran akan diselesaikan di Tahap 8C.",
-                    icon = Icons.Default.ReceiptLong
+                CustomerOrderScreen(
+                    onOrderClick = onOrderClick
                 )
             }
 
