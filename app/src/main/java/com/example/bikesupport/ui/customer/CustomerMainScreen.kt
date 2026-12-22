@@ -42,7 +42,7 @@ import com.example.bikesupport.ui.common.ConfirmActionDialog
 import com.example.bikesupport.ui.common.EmptyStateView
 import com.example.bikesupport.ui.common.StatusBadge
 import com.example.bikesupport.ui.customer.catalog.CustomerCatalogScreen
-
+import com.example.bikesupport.ui.customer.cart.CustomerCartScreen
 @Composable
 fun CustomerMainScreen(
     userName: String,
@@ -62,8 +62,7 @@ fun CustomerMainScreen(
         else -> stringResource(R.string.nav_catalog)
     }
 
-    val hasOwnTopBar = currentRoute == Routes.CUSTOMER_CATALOG
-
+    val hasOwnTopBar = currentRoute == Routes.CUSTOMER_CATALOG || currentRoute == Routes.CUSTOMER_CART
     Scaffold(
         topBar = {
             if (!hasOwnTopBar) {
@@ -104,10 +103,25 @@ fun CustomerMainScreen(
             }
 
             composable(Routes.CUSTOMER_CART) {
-                EmptyStateView(
-                    title = "Keranjang Belanja",
-                    subtitle = "Daftar item belanja dan checkout akan diselesaikan di Tahap 8B.",
-                    icon = Icons.Default.ShoppingCart
+                CustomerCartScreen(
+                    onExploreCatalog = {
+                        tabNavController.navigate(Routes.CUSTOMER_CATALOG) {
+                            popUpTo(tabNavController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onCheckoutSuccess = {
+                        tabNavController.navigate(Routes.CUSTOMER_ORDERS) {
+                            popUpTo(tabNavController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
                 )
             }
 

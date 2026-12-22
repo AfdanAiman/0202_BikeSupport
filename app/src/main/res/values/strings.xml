@@ -170,5 +170,23 @@
     <string name="btn_add_to_cart">Tambah ke Keranjang</string>
     <string name="btn_out_of_stock">Stok Habis</string>
 
+    <!-- Modul Keranjang & Checkout Customer -->
+    <string name="title_customer_cart">Keranjang Belanja</string>
+    <string name="empty_cart_title">Keranjang Masih Kosong</string>
+    <string name="empty_cart_subtitle">Pilih sparepart sepeda dari Katalog terlebih dahulu untuk mulai berbelanja.</string>
+    <string name="btn_explore_catalog">Lihat Katalog</string>
+    <string name="cart_clear_all">Kosongkan Keranjang</string>
+    <string name="cart_payment_method_title">Metode Pembayaran</string>
+    <string name="cart_payment_bank_label">Transfer Bank Manual</string>
+    <string name="cart_payment_bank_info">Transfer ke rekening BCA 1234-5678-90 a.n. BikeSupport Official, lalu unggah bukti transfer pada menu Pesanan.</string>
+    <string name="cart_shipping_title">Informasi Pengiriman</string>
+    <string name="cart_shipping_address_label">Alamat Pengiriman Lengkap *</string>
+    <string name="cart_shipping_address_hint">Contoh: Jl. Ringroad Selatan No. 12, Kasihan, Bantul, DIY</string>
+    <string name="cart_shipping_address_required">Alamat pengiriman wajib diisi.</string>
+    <string name="cart_extra_title">Catatan / Atribut Pengiriman (Opsional)</string>
+    <string name="cart_extra_key_label">Label (cth. Patokan / No. WA)</string>
+    <string name="cart_extra_value_label">Nilai</string>
+    <string name="btn_add_cart_attr">Tambah Catatan</string>
+    <string name="btn_checkout">Buat Pesanan</string>
 
 </resources>
