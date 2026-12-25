@@ -35,19 +35,22 @@ interface OrderApiService {
         @Body request: CreateOrderRequest
     ): Response<ApiResponse<OrderDto>>
 
-    // Digunakan Admin untuk memperbarui status & extra_attributes (JSON)
     @PUT("orders/{id}")
     suspend fun updateOrderByAdmin(
         @Path("id") id: Int,
         @Body request: UpdateOrderAdminRequest
     ): Response<ApiResponse<OrderDto>>
 
-    // Digunakan Customer di Tahap 8 untuk mengunggah foto bukti transfer (multipart)
     @Multipart
     @PUT("orders/{id}")
     suspend fun uploadPaymentProof(
         @Path("id") id: Int,
         @Part paymentProof: MultipartBody.Part
+    ): Response<ApiResponse<OrderDto>>
+
+    @PUT("orders/{id}/cancel")
+    suspend fun cancelOrder(
+        @Path("id") id: Int
     ): Response<ApiResponse<OrderDto>>
 
     @DELETE("orders/{id}")

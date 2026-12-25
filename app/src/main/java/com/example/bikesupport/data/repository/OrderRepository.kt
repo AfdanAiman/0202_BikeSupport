@@ -159,6 +159,25 @@ class OrderRepository(
         }
     }
 
+    suspend fun cancelOrder(id: Int): Result<OrderDto> {
+        return try {
+            val response = orderApiService.cancelOrder(id)
+            val body = response.body()
+            if (response.isSuccessful && body?.success == true && body.data != null) {
+                Result.success(body.data)
+            } else {
+                val errorMsg = body?.message?.takeIf { it.isNotBlank() }
+                    ?: FormatUtils.parseErrorBody(
+                        rawErrorBody = response.errorBody()?.string(),
+                        fallback = "Gagal membatalkan pesanan."
+                    )
+                Result.failure(Exception(errorMsg))
+            }
+        } catch (e: Exception) {
+            Result.failure(Exception(FormatUtils.parseErrorMessage(e, "Gagal membatalkan pesanan.")))
+        }
+    }
+
     suspend fun deleteOrder(id: Int): Result<String> {
         return try {
             val response = orderApiService.deleteOrder(id)

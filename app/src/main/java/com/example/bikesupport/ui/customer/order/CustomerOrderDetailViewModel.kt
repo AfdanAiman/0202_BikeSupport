@@ -24,6 +24,9 @@ class CustomerOrderDetailViewModel(
     private val _uploadState = MutableStateFlow<UiState<String>>(UiState.Idle)
     val uploadState: StateFlow<UiState<String>> = _uploadState.asStateFlow()
 
+    private val _cancelState = MutableStateFlow<UiState<String>>(UiState.Idle)
+    val cancelState: StateFlow<UiState<String>> = _cancelState.asStateFlow()
+
     fun loadOrder(orderId: Int) {
         viewModelScope.launch {
             _orderState.value = UiState.Loading
@@ -55,8 +58,28 @@ class CustomerOrderDetailViewModel(
         }
     }
 
+    fun cancelOrder(orderId: Int) {
+        viewModelScope.launch {
+            _cancelState.value = UiState.Loading
+            orderRepository.cancelOrder(orderId)
+                .onSuccess { cancelledOrder ->
+                    _orderState.value = UiState.Success(cancelledOrder)
+                    _cancelState.value = UiState.Success("Pesanan berhasil dibatalkan.")
+                }
+                .onFailure { error ->
+                    _cancelState.value = UiState.Error(
+                        error.message ?: "Gagal membatalkan pesanan."
+                    )
+                }
+        }
+    }
+
     fun resetUploadState() {
         _uploadState.value = UiState.Idle
+    }
+
+    fun resetCancelState() {
+        _cancelState.value = UiState.Idle
     }
 
     companion object {

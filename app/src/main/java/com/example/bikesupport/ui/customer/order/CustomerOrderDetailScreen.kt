@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,11 +23,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,6 +37,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,6 +47,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +65,7 @@ import com.example.bikesupport.data.remote.RetrofitClient
 import com.example.bikesupport.data.remote.dto.OrderDto
 import com.example.bikesupport.data.remote.dto.OrderStatus
 import com.example.bikesupport.ui.common.BikeSupportTopBar
+import com.example.bikesupport.ui.common.ConfirmActionDialog
 import com.example.bikesupport.ui.common.ErrorView
 import com.example.bikesupport.ui.common.LoadingView
 import com.example.bikesupport.ui.common.StatusBadge
@@ -78,9 +84,12 @@ fun CustomerOrderDetailScreen(
 
     val orderState by viewModel.orderState.collectAsState()
     val uploadState by viewModel.uploadState.collectAsState()
-    val isUploading = uploadState is UiState.Loading
+    val cancelState by viewModel.cancelState.collectAsState()
 
-    // Photo Picker -> salin ke context.filesDir -> unggah ke server (REQ-CUST-05)
+    val isUploading = uploadState is UiState.Loading
+    val isCancelling = cancelState is UiState.Loading
+    var showCancelDialog by rememberSaveable { mutableStateOf(false) }
+
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
@@ -119,6 +128,36 @@ fun CustomerOrderDetailScreen(
         }
     }
 
+    LaunchedEffect(cancelState) {
+        when (val state = cancelState) {
+            is UiState.Success -> {
+                Toast.makeText(context, state.data, Toast.LENGTH_SHORT).show()
+                showCancelDialog = false
+                viewModel.resetCancelState()
+            }
+            is UiState.Error -> {
+                Toast.makeText(context, state.message, Toast.LENGTH_LONG).show()
+                showCancelDialog = false
+                viewModel.resetCancelState()
+            }
+            else -> Unit
+        }
+    }
+
+    if (showCancelDialog) {
+        ConfirmActionDialog(
+            title = stringResource(R.string.customer_order_cancel_confirm_title),
+            message = stringResource(R.string.customer_order_cancel_confirm_message),
+            confirmText = stringResource(R.string.customer_order_cancel_btn),
+            isDestructive = true,
+            onConfirm = {
+                showCancelDialog = false
+                viewModel.cancelOrder(orderId)
+            },
+            onDismiss = { showCancelDialog = false }
+        )
+    }
+
     Scaffold(
         topBar = {
             BikeSupportTopBar(
@@ -152,11 +191,13 @@ fun CustomerOrderDetailScreen(
                     CustomerOrderDetailContent(
                         order = state.data,
                         isUploading = isUploading,
+                        isCancelling = isCancelling,
                         onPickAndUploadProof = {
                             photoPickerLauncher.launch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                             )
-                        }
+                        },
+                        onRequestCancelOrder = { showCancelDialog = true }
                     )
                 }
             }
@@ -168,7 +209,9 @@ fun CustomerOrderDetailScreen(
 private fun CustomerOrderDetailContent(
     order: OrderDto,
     isUploading: Boolean,
-    onPickAndUploadProof: () -> Unit
+    isCancelling: Boolean,
+    onPickAndUploadProof: () -> Unit,
+    onRequestCancelOrder: () -> Unit
 ) {
     val proofUrl = remember(order.paymentProofUrl) {
         RetrofitClient.resolveImageUrl(order.paymentProofUrl)
@@ -179,7 +222,8 @@ private fun CustomerOrderDetailContent(
     val extraAttributes = remember(order.extraAttributes) {
         order.extractExtraAttributesMap()
     }
-    val canUploadProof = order.status == OrderStatus.WAITING_CONFIRMATION
+    val isWaitingConfirmation = order.status == OrderStatus.WAITING_CONFIRMATION
+    val isBusy = isUploading || isCancelling
     var showFullProofDialog by remember { mutableStateOf(false) }
 
     if (showFullProofDialog && proofUrl != null) {
@@ -212,7 +256,6 @@ private fun CustomerOrderDetailContent(
             .padding(dimensionResource(R.dimen.padding_medium)),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
     ) {
-        // Kartu Status & Tanggal Pesanan
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
@@ -250,8 +293,7 @@ private fun CustomerOrderDetailContent(
             }
         }
 
-        // Info Rekening Transfer Bank (tampil saat masih Menunggu Konfirmasi)
-        if (canUploadProof) {
+        if (isWaitingConfirmation) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
@@ -288,7 +330,6 @@ private fun CustomerOrderDetailContent(
             }
         }
 
-        // Kartu Daftar Barang & Total
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
@@ -358,7 +399,6 @@ private fun CustomerOrderDetailContent(
             }
         }
 
-        // Kartu Alamat & Atribut Tambahan (misal patokan / nomor resi dari Admin)
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
@@ -410,7 +450,6 @@ private fun CustomerOrderDetailContent(
             }
         }
 
-        // Kartu Bukti Transfer & Tombol Unggah (REQ-CUST-05)
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
@@ -473,10 +512,10 @@ private fun CustomerOrderDetailContent(
                     )
                 }
 
-                if (canUploadProof) {
+                if (isWaitingConfirmation) {
                     Button(
                         onClick = onPickAndUploadProof,
-                        enabled = !isUploading,
+                        enabled = !isBusy,
                         shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -510,6 +549,40 @@ private fun CustomerOrderDetailContent(
                         text = stringResource(R.string.customer_order_proof_locked),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        if (isWaitingConfirmation) {
+            OutlinedButton(
+                onClick = onRequestCancelOrder,
+                enabled = !isBusy,
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(dimensionResource(R.dimen.button_height))
+            ) {
+                if (isCancelling) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Cancel,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.customer_order_cancel_btn),
+                        style = MaterialTheme.typography.labelLarge
                     )
                 }
             }
