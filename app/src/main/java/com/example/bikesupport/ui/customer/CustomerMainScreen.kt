@@ -7,13 +7,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,11 +41,11 @@ import com.example.bikesupport.navigation.customerBottomNavItems
 import com.example.bikesupport.ui.common.BadgeType
 import com.example.bikesupport.ui.common.BikeSupportTopBar
 import com.example.bikesupport.ui.common.ConfirmActionDialog
-import com.example.bikesupport.ui.common.EmptyStateView
 import com.example.bikesupport.ui.common.StatusBadge
-import com.example.bikesupport.ui.customer.catalog.CustomerCatalogScreen
 import com.example.bikesupport.ui.customer.cart.CustomerCartScreen
+import com.example.bikesupport.ui.customer.catalog.CustomerCatalogScreen
 import com.example.bikesupport.ui.customer.order.CustomerOrderScreen
+
 @Composable
 fun CustomerMainScreen(
     userName: String,
@@ -51,6 +53,7 @@ fun CustomerMainScreen(
     userRole: String,
     onProductClick: (Int) -> Unit,
     onOrderClick: (Int) -> Unit,
+    onNavigateToSavedFiles: () -> Unit,
     onLogout: () -> Unit
 ) {
     val tabNavController = rememberNavController()
@@ -67,6 +70,17 @@ fun CustomerMainScreen(
     val hasOwnTopBar = currentRoute == Routes.CUSTOMER_CATALOG ||
             currentRoute == Routes.CUSTOMER_CART ||
             currentRoute == Routes.CUSTOMER_ORDERS
+
+    val navigateToTab: (String) -> Unit = { route ->
+        tabNavController.navigate(route) {
+            popUpTo(tabNavController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     Scaffold(
         topBar = {
             if (!hasOwnTopBar) {
@@ -77,15 +91,7 @@ fun CustomerMainScreen(
             BikeSupportBottomBar(
                 items = customerBottomNavItems,
                 currentRoute = currentRoute,
-                onItemClick = { item ->
-                    tabNavController.navigate(item.route) {
-                        popUpTo(tabNavController.graph.findStartDestination().id) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
+                onItemClick = { item -> navigateToTab(item.route) }
             )
         }
     ) { innerPadding ->
@@ -108,24 +114,8 @@ fun CustomerMainScreen(
 
             composable(Routes.CUSTOMER_CART) {
                 CustomerCartScreen(
-                    onExploreCatalog = {
-                        tabNavController.navigate(Routes.CUSTOMER_CATALOG) {
-                            popUpTo(tabNavController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    onCheckoutSuccess = {
-                        tabNavController.navigate(Routes.CUSTOMER_ORDERS) {
-                            popUpTo(tabNavController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
+                    onExploreCatalog = { navigateToTab(Routes.CUSTOMER_CATALOG) },
+                    onCheckoutSuccess = { navigateToTab(Routes.CUSTOMER_ORDERS) }
                 )
             }
 
@@ -140,6 +130,7 @@ fun CustomerMainScreen(
                     userName = userName,
                     userEmail = userEmail,
                     userRole = userRole,
+                    onNavigateToSavedFiles = onNavigateToSavedFiles,
                     onLogout = {
                         CartManager.clearCart()
                         onLogout()
@@ -155,6 +146,7 @@ private fun CustomerProfilePlaceholder(
     userName: String,
     userEmail: String,
     userRole: String,
+    onNavigateToSavedFiles: () -> Unit,
     onLogout: () -> Unit
 ) {
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
@@ -195,6 +187,20 @@ private fun CustomerProfilePlaceholder(
         StatusBadge(text = userRole, type = BadgeType.SUCCESS)
 
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xl)))
+
+        OutlinedButton(
+            onClick = onNavigateToSavedFiles,
+            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(dimensionResource(R.dimen.button_height))
+        ) {
+            Icon(imageVector = Icons.Default.FolderOpen, contentDescription = null)
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_small)))
+            Text(text = stringResource(R.string.btn_open_saved_files))
+        }
+
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
 
         Button(
             onClick = { showLogoutDialog = true },

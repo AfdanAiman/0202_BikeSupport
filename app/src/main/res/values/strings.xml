@@ -208,4 +208,12 @@
     <string name="dashboard_low_stock_safe">Semua produk berada di atas batas stok minimum.</string>
     <string name="dashboard_quick_actions_title">Pintasan Manajemen Toko</string>
 
+    <!-- Modul Berkas Tersimpan Lokal -->
+    <string name="title_saved_files">Berkas Tersimpan</string>
+    <string name="saved_files_info">Berkas lokal terdiri dari salinan foto produk dan bukti transfer di perangkat ini. Menghapus berkas tidak menghapus data di server.</string>
+    <string name="empty_saved_files_title">Belum Ada Berkas Tersimpan</string>
+    <string name="empty_saved_files_subtitle">Foto produk dan bukti transfer yang diunggah lewat aplikasi akan tersimpan otomatis di sini.</string>
+    <string name="saved_files_preview_title">Pratinjau Berkas</string>
+    <string name="btn_open_saved_files">Berkas Tersimpan</string>
+
 </resources>

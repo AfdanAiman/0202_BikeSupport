@@ -6,9 +6,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.bikesupport.ui.admin.AdminMainScreen
 import com.example.bikesupport.ui.admin.category.AdminCategoryScreen
 import com.example.bikesupport.ui.admin.product.AdminProductScreen
@@ -19,10 +21,9 @@ import com.example.bikesupport.ui.auth.LoginScreen
 import com.example.bikesupport.ui.auth.RegisterScreen
 import com.example.bikesupport.ui.auth.SplashScreen
 import com.example.bikesupport.ui.customer.CustomerMainScreen
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import com.example.bikesupport.ui.customer.catalog.CustomerProductDetailScreen
 import com.example.bikesupport.ui.customer.order.CustomerOrderDetailScreen
+import com.example.bikesupport.ui.profile.SavedFilesScreen
 
 @Composable
 fun BikeSupportNavGraph(
@@ -119,6 +120,11 @@ fun BikeSupportNavGraph(
                         launchSingleTop = true
                     }
                 },
+                onNavigateToSavedFiles = {
+                    navController.navigate(Routes.SAVED_FILES) {
+                        launchSingleTop = true
+                    }
+                },
                 onLogout = {
                     authViewModel.logout {
                         navController.navigate(Routes.LOGIN) {
@@ -170,6 +176,11 @@ fun BikeSupportNavGraph(
                         launchSingleTop = true
                     }
                 },
+                onNavigateToSavedFiles = {
+                    navController.navigate(Routes.SAVED_FILES) {
+                        launchSingleTop = true
+                    }
+                },
                 onLogout = {
                     authViewModel.logout {
                         navController.navigate(Routes.LOGIN) {
@@ -180,6 +191,7 @@ fun BikeSupportNavGraph(
                 }
             )
         }
+
         composable(
             route = Routes.CUSTOMER_PRODUCT_DETAIL,
             arguments = listOf(
@@ -192,6 +204,7 @@ fun BikeSupportNavGraph(
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+
         composable(
             route = Routes.CUSTOMER_ORDER_DETAIL,
             arguments = listOf(
@@ -201,6 +214,12 @@ fun BikeSupportNavGraph(
             val orderId = backStackEntry.arguments?.getInt("orderId") ?: 0
             CustomerOrderDetailScreen(
                 orderId = orderId,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.SAVED_FILES) {
+            SavedFilesScreen(
                 onNavigateBack = { navController.popBackStack() }
             )
         }

@@ -7,10 +7,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +54,7 @@ fun AdminMainScreen(
     onNavigateToProducts: () -> Unit,
     onNavigateToStock: () -> Unit,
     onNavigateToUsers: () -> Unit,
+    onNavigateToSavedFiles: () -> Unit,
     onLogout: () -> Unit
 ) {
     val tabNavController = rememberNavController()
@@ -125,6 +131,7 @@ fun AdminMainScreen(
                     userName = userName,
                     userEmail = userEmail,
                     userRole = userRole,
+                    onNavigateToSavedFiles = onNavigateToSavedFiles,
                     onLogout = onLogout
                 )
             }
@@ -137,6 +144,7 @@ private fun AdminProfilePlaceholder(
     userName: String,
     userEmail: String,
     userRole: String,
+    onNavigateToSavedFiles: () -> Unit,
     onLogout: () -> Unit
 ) {
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
@@ -177,6 +185,20 @@ private fun AdminProfilePlaceholder(
         StatusBadge(text = userRole, type = BadgeType.INFO)
 
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xl)))
+
+        OutlinedButton(
+            onClick = onNavigateToSavedFiles,
+            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(dimensionResource(R.dimen.button_height))
+        ) {
+            Icon(imageVector = Icons.Default.FolderOpen, contentDescription = null)
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_small)))
+            Text(text = stringResource(R.string.btn_open_saved_files))
+        }
+
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
 
         Button(
             onClick = { showLogoutDialog = true },
