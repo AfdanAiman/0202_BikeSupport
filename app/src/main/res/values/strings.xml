@@ -200,4 +200,12 @@
     <string name="customer_order_shipping_title">Alamat Pengiriman</string>
     <string name="customer_order_extra_title">Catatan &amp; Info Pengiriman</string>
 
+    <!-- Modul Dashboard Admin -->
+    <string name="dashboard_revenue_title">Total Pendapatan</string>
+    <string name="dashboard_revenue_subtitle">Akumulasi dari pesanan berstatus Selesai</string>
+    <string name="dashboard_summary_title">Ringkasan Operasional</string>
+    <string name="dashboard_low_stock_title">Peringatan Stok Menipis</string>
+    <string name="dashboard_low_stock_safe">Semua produk berada di atas batas stok minimum.</string>
+    <string name="dashboard_quick_actions_title">Pintasan Manajemen Toko</string>
+
 </resources>
