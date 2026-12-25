@@ -218,8 +218,6 @@
 
     <!-- Modul Profil Pengguna -->
     <string name="profile_info_title">Informasi Akun</string>
-    <string name="profile_edit_title">Ubah Profil</string>
-    <string name="profile_btn_edit">Edit Nama &amp; Kata Sandi</string>
     <string name="profile_storage_section">Penyimpanan Perangkat</string>
     <string name="profile_saved_files_subtitle">Lihat foto produk dan bukti transfer yang tersimpan di perangkat ini.</string>
     <string name="profile_logout_confirm_title">Keluar dari Akun?</string>

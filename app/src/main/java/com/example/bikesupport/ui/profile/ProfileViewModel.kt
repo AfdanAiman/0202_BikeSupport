@@ -20,9 +20,6 @@ class ProfileViewModel(
     private val _profileState = MutableStateFlow<UiState<UserAccountDto>>(UiState.Idle)
     val profileState: StateFlow<UiState<UserAccountDto>> = _profileState.asStateFlow()
 
-    private val _updateState = MutableStateFlow<UiState<String>>(UiState.Idle)
-    val updateState: StateFlow<UiState<String>> = _updateState.asStateFlow()
-
     init {
         loadProfile()
     }
@@ -40,35 +37,6 @@ class ProfileViewModel(
                     )
                 }
         }
-    }
-
-    fun updateMyProfile(
-        currentUser: UserAccountDto,
-        newName: String,
-        newPassword: String
-    ) {
-        viewModelScope.launch {
-            _updateState.value = UiState.Loading
-            userRepository.updateUser(
-                id = currentUser.id,
-                name = newName,
-                email = currentUser.email,
-                role = currentUser.role,
-                status = currentUser.status,
-                password = newPassword
-            ).onSuccess { updatedUser ->
-                _profileState.value = UiState.Success(updatedUser)
-                _updateState.value = UiState.Success("Profil berhasil diperbarui.")
-            }.onFailure { error ->
-                _updateState.value = UiState.Error(
-                    error.message ?: "Gagal memperbarui profil."
-                )
-            }
-        }
-    }
-
-    fun resetUpdateState() {
-        _updateState.value = UiState.Idle
     }
 
     companion object {
