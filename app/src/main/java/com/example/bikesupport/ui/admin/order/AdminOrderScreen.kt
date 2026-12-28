@@ -92,7 +92,6 @@ import java.util.TimeZone
 
 private val STOCK_DEDUCTED_STATUSES = setOf(
     OrderStatus.PROCESSING,
-    OrderStatus.SHIPPED,
     OrderStatus.COMPLETED
 )
 
@@ -132,7 +131,6 @@ fun AdminOrderScreen(
         }
     }
 
-    // Dialog Detail, Verifikasi Bukti Transfer, & Ubah Status (REQ-ORD-03, REQ-ORD-04)
     managingOrder?.let { order ->
         OrderDetailManageDialog(
             order = order,
@@ -157,7 +155,6 @@ fun AdminOrderScreen(
         )
     }
 
-    // Dialog Konfirmasi Hapus Pesanan Dibatalkan (REQ-ORD-05)
     deletingOrder?.let { order ->
         ConfirmActionDialog(
             title = "Hapus Pesanan #${order.id}?",
@@ -198,7 +195,6 @@ fun AdminOrderScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Pencarian Nama / Email / Alamat / ID Pesanan (REQ-ORD-02)
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = viewModel::onSearchQueryChange,
@@ -230,7 +226,6 @@ fun AdminOrderScreen(
                     )
             )
 
-            // Filter Status Pesanan (REQ-ORD-02)
             LazyRow(
                 contentPadding = PaddingValues(
                     horizontal = dimensionResource(R.dimen.padding_medium),
@@ -504,6 +499,9 @@ private fun OrderDetailManageDialog(
     val proofUrl = remember(order.paymentProofUrl) {
         RetrofitClient.resolveImageUrl(order.paymentProofUrl)
     }
+    val selectableStatuses = remember(order.status) {
+        OrderStatus.selectableStatuses(order.status)
+    }
 
     var selectedStatus by rememberSaveable(order.id) {
         mutableStateOf(order.status)
@@ -524,7 +522,6 @@ private fun OrderDetailManageDialog(
     val errAttrIncomplete = stringResource(R.string.attr_incomplete_error)
     val displayedError = localError ?: serverError
 
-    // Info dampak sinkronisasi stok saat status berubah
     val wasDeducted = order.status in STOCK_DEDUCTED_STATUSES
     val willBeDeducted = selectedStatus in STOCK_DEDUCTED_STATUSES
     val stockSyncNotice = when {
@@ -579,7 +576,6 @@ private fun OrderDetailManageDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
             ) {
-                // Alamat Pengiriman
                 Text(
                     text = "Alamat Pengiriman",
                     style = MaterialTheme.typography.labelLarge,
@@ -593,7 +589,6 @@ private fun OrderDetailManageDialog(
 
                 HorizontalDivider()
 
-                // Daftar Item Pesanan
                 Text(
                     text = stringResource(R.string.order_items_title),
                     style = MaterialTheme.typography.labelLarge,
@@ -642,7 +637,6 @@ private fun OrderDetailManageDialog(
 
                 HorizontalDivider()
 
-                // Pratinjau Foto Bukti Transfer (REQ-ORD-03)
                 Text(
                     text = stringResource(R.string.order_payment_proof_title),
                     style = MaterialTheme.typography.labelLarge,
@@ -693,7 +687,6 @@ private fun OrderDetailManageDialog(
 
                 HorizontalDivider()
 
-                // Dropdown Ubah Status Pesanan (REQ-ORD-04)
                 Box(modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
                         value = selectedStatus,
@@ -723,7 +716,7 @@ private fun OrderDetailManageDialog(
                             expanded = statusDropdownExpanded,
                             onDismissRequest = { statusDropdownExpanded = false }
                         ) {
-                            OrderStatus.ALL.forEach { statusOption ->
+                            selectableStatuses.forEach { statusOption ->
                                 DropdownMenuItem(
                                     text = { Text(statusOption) },
                                     onClick = {
@@ -752,7 +745,6 @@ private fun OrderDetailManageDialog(
                     )
                 }
 
-                // Atribut Tambahan (misal Kurir / No. Resi / Catatan Admin)
                 DynamicKeyValueInput(
                     items = extraRows,
                     onItemsChange = { updated ->
@@ -828,7 +820,6 @@ private fun orderStatusBadgeType(status: String): BadgeType {
     return when (status) {
         OrderStatus.WAITING_CONFIRMATION -> BadgeType.WARNING
         OrderStatus.PROCESSING -> BadgeType.INFO
-        OrderStatus.SHIPPED -> BadgeType.INFO
         OrderStatus.COMPLETED -> BadgeType.SUCCESS
         OrderStatus.CANCELLED -> BadgeType.ERROR
         else -> BadgeType.NEUTRAL
@@ -858,7 +849,6 @@ private fun formatOrderDateTime(raw: String?): String {
             val parsed = inputFormat.parse(raw)
             if (parsed != null) return outputFormat.format(parsed)
         } catch (_: Exception) {
-            // Lanjut ke pola berikutnya
         }
     }
     return raw.take(16).replace("T", " ")

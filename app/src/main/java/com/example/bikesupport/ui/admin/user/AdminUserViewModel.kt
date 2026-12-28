@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.bikesupport.data.remote.RetrofitClient
 import com.example.bikesupport.data.remote.dto.UserAccountDto
+import com.example.bikesupport.data.remote.dto.UserRole
 import com.example.bikesupport.data.remote.dto.UserStatus
 import com.example.bikesupport.data.repository.UserRepository
 import com.example.bikesupport.util.UiState
@@ -23,7 +24,6 @@ class AdminUserViewModel(
     private val _usersState = MutableStateFlow<UiState<List<UserAccountDto>>>(UiState.Idle)
     val usersState: StateFlow<UiState<List<UserAccountDto>>> = _usersState.asStateFlow()
 
-    // ID akun Admin yang sedang aktif untuk proteksi nonaktif/hapus diri sendiri
     private val _currentUserId = MutableStateFlow<Int?>(null)
     val currentUserId: StateFlow<Int?> = _currentUserId.asStateFlow()
 
@@ -33,11 +33,9 @@ class AdminUserViewModel(
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
-    // null = Semua peran
     private val _roleFilter = MutableStateFlow<String?>(null)
     val roleFilter: StateFlow<String?> = _roleFilter.asStateFlow()
 
-    // null = Semua status
     private val _statusFilter = MutableStateFlow<String?>(null)
     val statusFilter: StateFlow<String?> = _statusFilter.asStateFlow()
 
@@ -95,12 +93,10 @@ class AdminUserViewModel(
         }
     }
 
-    fun createUser(
+    fun createAdmin(
         name: String,
         email: String,
-        password: String,
-        role: String,
-        status: String
+        password: String
     ) {
         viewModelScope.launch {
             _actionState.value = UiState.Loading
@@ -108,42 +104,14 @@ class AdminUserViewModel(
                 name = name,
                 email = email,
                 password = password,
-                role = role,
-                status = status
+                role = UserRole.ADMIN,
+                status = UserStatus.ACTIVE
             ).onSuccess { created ->
-                _actionState.value = UiState.Success("Akun ${created.role} (${created.name}) berhasil ditambahkan.")
+                _actionState.value = UiState.Success("Akun Admin (${created.name}) berhasil ditambahkan.")
                 loadUsers()
             }.onFailure { error ->
                 _actionState.value = UiState.Error(
-                    error.message ?: "Gagal menambahkan akun pengguna."
-                )
-            }
-        }
-    }
-
-    fun updateUser(
-        id: Int,
-        name: String,
-        email: String,
-        role: String,
-        status: String,
-        password: String
-    ) {
-        viewModelScope.launch {
-            _actionState.value = UiState.Loading
-            userRepository.updateUser(
-                id = id,
-                name = name,
-                email = email,
-                role = role,
-                status = status,
-                password = password
-            ).onSuccess {
-                _actionState.value = UiState.Success("Data akun berhasil diperbarui.")
-                loadUsers()
-            }.onFailure { error ->
-                _actionState.value = UiState.Error(
-                    error.message ?: "Gagal memperbarui data akun."
+                    error.message ?: "Gagal menambahkan akun Admin."
                 )
             }
         }

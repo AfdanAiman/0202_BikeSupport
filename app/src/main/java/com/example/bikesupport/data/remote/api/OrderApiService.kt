@@ -25,6 +25,11 @@ interface OrderApiService {
         @Query("status") status: String? = null
     ): Response<ApiResponse<List<OrderDto>>>
 
+    @GET("orders/my")
+    suspend fun getMyOrders(
+        @Query("status") status: String? = null
+    ): Response<ApiResponse<List<OrderDto>>>
+
     @GET("orders/{id}")
     suspend fun getOrderById(
         @Path("id") id: Int
@@ -35,14 +40,14 @@ interface OrderApiService {
         @Body request: CreateOrderRequest
     ): Response<ApiResponse<OrderDto>>
 
-    @PUT("orders/{id}")
-    suspend fun updateOrderByAdmin(
+    @PUT("orders/{id}/status")
+    suspend fun updateOrderStatus(
         @Path("id") id: Int,
         @Body request: UpdateOrderAdminRequest
     ): Response<ApiResponse<OrderDto>>
 
     @Multipart
-    @PUT("orders/{id}")
+    @POST("orders/{id}/payment-proof")
     suspend fun uploadPaymentProof(
         @Path("id") id: Int,
         @Part paymentProof: MultipartBody.Part

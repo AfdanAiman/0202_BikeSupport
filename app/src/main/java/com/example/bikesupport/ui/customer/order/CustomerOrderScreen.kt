@@ -17,10 +17,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -29,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,9 +44,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -68,15 +75,16 @@ fun CustomerOrderScreen(
     onOrderClick: (Int) -> Unit
 ) {
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val viewModel: CustomerOrderViewModel = viewModel(
         factory = CustomerOrderViewModel.provideFactory(context)
     )
 
     val ordersState by viewModel.ordersState.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
     val statusFilter by viewModel.statusFilter.collectAsState()
 
-    // Segarkan otomatis saat kembali dari Detail Pesanan / setelah Checkout
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -110,11 +118,41 @@ fun CustomerOrderScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Filter Status Pesanan Horizontal
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = viewModel::onSearchQueryChange,
+                placeholder = { Text(stringResource(R.string.search_customer_order_hint)) },
+                leadingIcon = {
+                    Icon(imageVector = Icons.Default.Search, contentDescription = null)
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = stringResource(R.string.cd_clear_search)
+                            )
+                        }
+                    }
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(
+                    onSearch = { focusManager.clearFocus() }
+                ),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = dimensionResource(R.dimen.padding_medium),
+                        vertical = dimensionResource(R.dimen.padding_small)
+                    )
+            )
+
             LazyRow(
                 contentPadding = PaddingValues(
                     horizontal = dimensionResource(R.dimen.padding_medium),
-                    vertical = dimensionResource(R.dimen.padding_small)
+                    vertical = 4.dp
                 ),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -134,6 +172,8 @@ fun CustomerOrderScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(4.dp))
+
             when (val state = ordersState) {
                 is UiState.Loading, is UiState.Idle -> LoadingView()
                 is UiState.Error -> {
@@ -146,10 +186,14 @@ fun CustomerOrderScreen(
                     if (state.data.isEmpty()) {
                         EmptyStateView(
                             title = stringResource(R.string.customer_order_empty_title),
-                            subtitle = if (statusFilter != null) {
-                                "Tidak ada pesanan dengan status \"$statusFilter\"."
-                            } else {
-                                stringResource(R.string.customer_order_empty_subtitle)
+                            subtitle = when {
+                                searchQuery.isNotBlank() && statusFilter != null ->
+                                    "Tidak ada pesanan \"$statusFilter\" yang cocok dengan \"$searchQuery\"."
+                                searchQuery.isNotBlank() ->
+                                    "Tidak ada pesanan yang cocok dengan \"$searchQuery\"."
+                                statusFilter != null ->
+                                    "Tidak ada pesanan dengan status \"$statusFilter\"."
+                                else -> stringResource(R.string.customer_order_empty_subtitle)
                             },
                             icon = Icons.Default.ReceiptLong
                         )
@@ -315,7 +359,6 @@ internal fun customerOrderBadgeType(status: String): BadgeType {
     return when (status) {
         OrderStatus.WAITING_CONFIRMATION -> BadgeType.WARNING
         OrderStatus.PROCESSING -> BadgeType.INFO
-        OrderStatus.SHIPPED -> BadgeType.INFO
         OrderStatus.COMPLETED -> BadgeType.SUCCESS
         OrderStatus.CANCELLED -> BadgeType.ERROR
         else -> BadgeType.NEUTRAL
@@ -345,7 +388,6 @@ internal fun formatCustomerOrderDateTime(raw: String?): String {
             val parsed = inputFormat.parse(raw)
             if (parsed != null) return outputFormat.format(parsed)
         } catch (_: Exception) {
-            // Lanjut ke pola berikutnya
         }
     }
     return raw.take(16).replace("T", " ")

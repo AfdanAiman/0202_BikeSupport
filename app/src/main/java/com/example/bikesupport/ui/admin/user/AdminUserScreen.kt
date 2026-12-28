@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -34,7 +33,6 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -98,8 +96,7 @@ fun AdminUserScreen(
     val roleFilter by viewModel.roleFilter.collectAsState()
     val statusFilter by viewModel.statusFilter.collectAsState()
 
-    var showFormDialog by rememberSaveable { mutableStateOf(false) }
-    var editingUser by remember { mutableStateOf<UserAccountDto?>(null) }
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
     var togglingStatusUser by remember { mutableStateOf<UserAccountDto?>(null) }
     var deletingUser by remember { mutableStateOf<UserAccountDto?>(null) }
 
@@ -107,14 +104,13 @@ fun AdminUserScreen(
         when (val state = actionState) {
             is UiState.Success -> {
                 Toast.makeText(context, state.data, Toast.LENGTH_SHORT).show()
-                showFormDialog = false
-                editingUser = null
+                showAddDialog = false
                 togglingStatusUser = null
                 deletingUser = null
                 viewModel.resetActionState()
             }
             is UiState.Error -> {
-                if (!showFormDialog) {
+                if (!showAddDialog) {
                     Toast.makeText(context, state.message, Toast.LENGTH_LONG).show()
                     togglingStatusUser = null
                     deletingUser = null
@@ -125,48 +121,29 @@ fun AdminUserScreen(
         }
     }
 
-    // Dialog Tambah / Ubah Akun Pengguna (REQ-USR-03, REQ-USR-04)
-    if (showFormDialog) {
-        val target = editingUser
-        UserFormDialog(
-            initialUser = target,
-            isSelf = target != null && target.id == currentUserId,
+    if (showAddDialog) {
+        AddAdminDialog(
             isLoading = actionState is UiState.Loading,
             serverError = (actionState as? UiState.Error)?.message,
             onClearServerError = {
                 if (actionState is UiState.Error) viewModel.resetActionState()
             },
-            onSave = { name, email, password, role, status ->
-                if (target == null) {
-                    viewModel.createUser(
-                        name = name,
-                        email = email,
-                        password = password,
-                        role = role,
-                        status = status
-                    )
-                } else {
-                    viewModel.updateUser(
-                        id = target.id,
-                        name = name,
-                        email = email,
-                        role = role,
-                        status = status,
-                        password = password
-                    )
-                }
+            onSave = { name, email, password ->
+                viewModel.createAdmin(
+                    name = name,
+                    email = email,
+                    password = password
+                )
             },
             onDismiss = {
                 if (actionState !is UiState.Loading) {
-                    showFormDialog = false
-                    editingUser = null
+                    showAddDialog = false
                     viewModel.resetActionState()
                 }
             }
         )
     }
 
-    // Dialog Konfirmasi Ubah Status Aktif / Nonaktif (REQ-USR-04)
     togglingStatusUser?.let { user ->
         val willDeactivate = user.isActive
         ConfirmActionDialog(
@@ -190,11 +167,15 @@ fun AdminUserScreen(
         )
     }
 
-    // Dialog Konfirmasi Hapus Akun (REQ-USR-05)
     deletingUser?.let { user ->
+        val deleteMessage = if (user.isAdmin) {
+            "Akun Admin \"${user.name}\" (${user.email}) akan dihapus permanen dan tidak dapat dikembalikan."
+        } else {
+            "Akun Customer \"${user.name}\" (${user.email}) akan dihapus permanen. Penghapusan ditolak oleh server jika akun ini sudah memiliki riwayat pesanan."
+        }
         ConfirmActionDialog(
-            title = "Hapus Akun Pengguna?",
-            message = "Akun \"${user.name}\" (${user.email}) akan dihapus permanen. Penghapusan ditolak oleh server jika akun ini sudah memiliki riwayat pesanan.",
+            title = if (user.isAdmin) "Hapus Akun Admin?" else "Hapus Akun Customer?",
+            message = deleteMessage,
             confirmText = stringResource(R.string.btn_delete),
             isDestructive = true,
             onConfirm = {
@@ -223,9 +204,8 @@ fun AdminUserScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    editingUser = null
                     viewModel.resetActionState()
-                    showFormDialog = true
+                    showAddDialog = true
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -242,7 +222,6 @@ fun AdminUserScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Pencarian Nama / Email (REQ-USR-02)
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = viewModel::onSearchQueryChange,
@@ -274,7 +253,6 @@ fun AdminUserScreen(
                     )
             )
 
-            // Filter Peran (Semua / Admin / Customer)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -304,7 +282,6 @@ fun AdminUserScreen(
                 )
             }
 
-            // Filter Status (Semua / Aktif / Nonaktif)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -368,11 +345,6 @@ fun AdminUserScreen(
                                 UserAccountCard(
                                     user = user,
                                     isSelf = currentUserId != null && user.id == currentUserId,
-                                    onEditClick = {
-                                        editingUser = user
-                                        viewModel.resetActionState()
-                                        showFormDialog = true
-                                    },
                                     onToggleStatusClick = {
                                         togglingStatusUser = user
                                     },
@@ -421,7 +393,6 @@ private fun UserFilterButton(
 private fun UserAccountCard(
     user: UserAccountDto,
     isSelf: Boolean,
-    onEditClick: () -> Unit,
     onToggleStatusClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
@@ -436,34 +407,18 @@ private fun UserAccountCard(
                 .fillMaxWidth()
                 .padding(dimensionResource(R.dimen.padding_medium))
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = user.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = user.email,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                IconButton(onClick = onEditClick) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = stringResource(R.string.edit_user_title),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
+            Text(
+                text = user.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = user.email,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -487,7 +442,6 @@ private fun UserAccountCard(
                 }
             }
 
-            // Proteksi: akun yang sedang login tidak boleh dinonaktifkan atau dihapus
             if (!isSelf) {
                 Spacer(modifier = Modifier.height(10.dp))
                 HorizontalDivider()
@@ -551,44 +505,22 @@ private fun UserAccountCard(
 }
 
 @Composable
-private fun UserFormDialog(
-    initialUser: UserAccountDto?,
-    isSelf: Boolean,
+private fun AddAdminDialog(
     isLoading: Boolean,
     serverError: String?,
     onClearServerError: () -> Unit,
     onSave: (
         name: String,
         email: String,
-        password: String,
-        role: String,
-        status: String
+        password: String
     ) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val isEdit = initialUser != null
-
-    var name by rememberSaveable(initialUser?.id) {
-        mutableStateOf(initialUser?.name ?: "")
-    }
-    var email by rememberSaveable(initialUser?.id) {
-        mutableStateOf(initialUser?.email ?: "")
-    }
-    var password by rememberSaveable(initialUser?.id) {
-        mutableStateOf("")
-    }
-    var passwordVisible by rememberSaveable(initialUser?.id) {
-        mutableStateOf(false)
-    }
-    var selectedRole by rememberSaveable(initialUser?.id) {
-        mutableStateOf(initialUser?.role ?: UserRole.ADMIN)
-    }
-    var selectedStatus by rememberSaveable(initialUser?.id) {
-        mutableStateOf(initialUser?.status ?: UserStatus.ACTIVE)
-    }
-    var localError by rememberSaveable(initialUser?.id) {
-        mutableStateOf<String?>(null)
-    }
+    var name by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    var localError by rememberSaveable { mutableStateOf<String?>(null) }
 
     val errNameRequired = stringResource(R.string.user_name_required)
     val errEmailInvalid = stringResource(R.string.user_email_invalid)
@@ -599,11 +531,7 @@ private fun UserFormDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = if (isEdit) {
-                    stringResource(R.string.edit_user_title)
-                } else {
-                    stringResource(R.string.add_user_title)
-                },
+                text = "Tambah Akun Admin",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -613,6 +541,17 @@ private fun UserFormDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
             ) {
+                StatusBadge(
+                    text = "Peran Otomatis: Admin",
+                    type = BadgeType.INFO
+                )
+
+                Text(
+                    text = "Akun baru yang ditambahkan melalui menu ini otomatis berperan sebagai Admin dengan status Aktif.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
                 OutlinedTextField(
                     value = name,
                     onValueChange = {
@@ -654,22 +593,8 @@ private fun UserFormDialog(
                         localError = null
                         onClearServerError()
                     },
-                    label = {
-                        Text(
-                            if (isEdit) {
-                                stringResource(R.string.user_password_optional_label)
-                            } else {
-                                stringResource(R.string.user_password_label)
-                            }
-                        )
-                    },
-                    placeholder = {
-                        if (isEdit) {
-                            Text("Kosongkan jika tidak ingin mengubah sandi")
-                        } else {
-                            Text("Minimal 6 karakter")
-                        }
-                    },
+                    label = { Text(stringResource(R.string.user_password_label)) },
+                    placeholder = { Text("Minimal 6 karakter") },
                     singleLine = true,
                     enabled = !isLoading,
                     visualTransformation = if (passwordVisible) {
@@ -696,97 +621,6 @@ private fun UserFormDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Pilihan Peran: Admin / Customer
-                Text(
-                    text = stringResource(R.string.user_role_label),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val roleEnabled = !isLoading && !isSelf
-                    UserRole.ALL.forEach { roleOption ->
-                        if (selectedRole == roleOption) {
-                            Button(
-                                onClick = {},
-                                enabled = roleEnabled,
-                                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(roleOption)
-                            }
-                        } else {
-                            OutlinedButton(
-                                onClick = {
-                                    selectedRole = roleOption
-                                    localError = null
-                                    onClearServerError()
-                                },
-                                enabled = roleEnabled,
-                                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(roleOption)
-                            }
-                        }
-                    }
-                }
-
-                // Pilihan Status: Aktif / Nonaktif
-                Text(
-                    text = stringResource(R.string.user_status_label),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val statusEnabled = !isLoading && !isSelf
-                    UserStatus.ALL.forEach { statusOption ->
-                        if (selectedStatus == statusOption) {
-                            Button(
-                                onClick = {},
-                                enabled = statusEnabled,
-                                colors = if (statusOption == UserStatus.INACTIVE) {
-                                    ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.error
-                                    )
-                                } else {
-                                    ButtonDefaults.buttonColors()
-                                },
-                                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(statusOption)
-                            }
-                        } else {
-                            OutlinedButton(
-                                onClick = {
-                                    selectedStatus = statusOption
-                                    localError = null
-                                    onClearServerError()
-                                },
-                                enabled = statusEnabled,
-                                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(statusOption)
-                            }
-                        }
-                    }
-                }
-
-                if (isSelf) {
-                    Text(
-                        text = "Anda sedang mengubah akun sendiri. Peran dan status dikunci demi keamanan sesi.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
                 if (!displayedError.isNullOrBlank()) {
                     Text(
                         text = displayedError,
@@ -807,19 +641,10 @@ private fun UserFormDialog(
                         !Patterns.EMAIL_ADDRESS.matcher(trimmedEmail).matches() -> {
                             localError = errEmailInvalid
                         }
-                        !isEdit && password.length < 6 -> localError = errPasswordShort
-                        isEdit && password.isNotEmpty() && password.length < 6 -> {
-                            localError = errPasswordShort
-                        }
+                        password.length < 6 -> localError = errPasswordShort
                         else -> {
                             localError = null
-                            onSave(
-                                trimmedName,
-                                trimmedEmail,
-                                password,
-                                selectedRole,
-                                selectedStatus
-                            )
+                            onSave(trimmedName, trimmedEmail, password)
                         }
                     }
                 },

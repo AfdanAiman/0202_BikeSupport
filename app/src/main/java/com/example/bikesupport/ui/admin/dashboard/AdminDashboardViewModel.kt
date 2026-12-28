@@ -64,7 +64,7 @@ class AdminDashboardViewModel(
                     val activeStatuses = setOf(
                         OrderStatus.WAITING_CONFIRMATION,
                         OrderStatus.PROCESSING,
-                        OrderStatus.SHIPPED
+
                     )
                     val waitingCount = orders.count { it.status == OrderStatus.WAITING_CONFIRMATION }
                     val activeCount = orders.count { it.status in activeStatuses }

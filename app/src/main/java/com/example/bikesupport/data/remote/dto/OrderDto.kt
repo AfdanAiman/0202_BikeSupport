@@ -10,17 +10,25 @@ import kotlinx.serialization.json.contentOrNull
 object OrderStatus {
     const val WAITING_CONFIRMATION = "Menunggu Konfirmasi"
     const val PROCESSING = "Diproses"
-    const val SHIPPED = "Dikirim"
     const val COMPLETED = "Selesai"
     const val CANCELLED = "Dibatalkan"
 
     val ALL = listOf(
         WAITING_CONFIRMATION,
         PROCESSING,
-        SHIPPED,
         COMPLETED,
         CANCELLED
     )
+
+    fun selectableStatuses(currentStatus: String): List<String> {
+        return when (currentStatus) {
+            WAITING_CONFIRMATION -> listOf(WAITING_CONFIRMATION, PROCESSING, CANCELLED)
+            PROCESSING -> listOf(PROCESSING, COMPLETED, CANCELLED)
+            COMPLETED -> listOf(COMPLETED)
+            CANCELLED -> listOf(CANCELLED)
+            else -> ALL
+        }
+    }
 }
 
 @Serializable
@@ -130,7 +138,7 @@ data class OrderDto(
     }
 
     fun extractExtraAttributesDisplay(): List<String> {
-        return extractExtraAttributesMap().entries.map { (k, v) -> "$k: $v" }
+        return extractExtraAttributesMap().entries.map { (k, v) -> "$k:$v" }
     }
 }
 

@@ -44,6 +44,29 @@ class OrderRepository(
         }
     }
 
+    suspend fun getMyOrders(
+        status: String? = null
+    ): Result<List<OrderDto>> {
+        return try {
+            val cleanStatus = status?.trim()?.takeIf { it in OrderStatus.ALL }
+
+            val response = orderApiService.getMyOrders(status = cleanStatus)
+            val body = response.body()
+            if (response.isSuccessful && body?.success == true && body.data != null) {
+                Result.success(body.data)
+            } else {
+                val errorMsg = body?.message?.takeIf { it.isNotBlank() }
+                    ?: FormatUtils.parseErrorBody(
+                        rawErrorBody = response.errorBody()?.string(),
+                        fallback = "Gagal memuat riwayat pesanan."
+                    )
+                Result.failure(Exception(errorMsg))
+            }
+        } catch (e: Exception) {
+            Result.failure(Exception(FormatUtils.parseErrorMessage(e, "Gagal memuat riwayat pesanan.")))
+        }
+    }
+
     suspend fun getOrderById(id: Int): Result<OrderDto> {
         return try {
             val response = orderApiService.getOrderById(id)
@@ -101,7 +124,7 @@ class OrderRepository(
                 status = status.trim(),
                 extraAttributes = cleanExtraAttributes(extraAttributes)
             )
-            val response = orderApiService.updateOrderByAdmin(id, request)
+            val response = orderApiService.updateOrderStatus(id, request)
             val body = response.body()
             if (response.isSuccessful && body?.success == true && body.data != null) {
                 Result.success(body.data)
