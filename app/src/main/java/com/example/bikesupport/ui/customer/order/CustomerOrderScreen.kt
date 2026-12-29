@@ -1,7 +1,8 @@
 package com.example.bikesupport.ui.customer.order
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,23 +18,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,12 +35,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -59,17 +50,38 @@ import com.example.bikesupport.R
 import com.example.bikesupport.data.remote.dto.OrderDto
 import com.example.bikesupport.data.remote.dto.OrderStatus
 import com.example.bikesupport.ui.common.BadgeType
+import com.example.bikesupport.ui.common.BikeCard
+import com.example.bikesupport.ui.common.BikeFilterChip
+import com.example.bikesupport.ui.common.BikeSearchField
+import com.example.bikesupport.ui.common.BikeSectionHeader
 import com.example.bikesupport.ui.common.BikeSupportTopBar
 import com.example.bikesupport.ui.common.EmptyStateView
 import com.example.bikesupport.ui.common.ErrorView
 import com.example.bikesupport.ui.common.LoadingView
 import com.example.bikesupport.ui.common.StatusBadge
+import com.example.bikesupport.ui.common.TopBarCircleIconButton
+import com.example.bikesupport.ui.theme.BikeBackgroundLight
+import com.example.bikesupport.ui.theme.BikeBluePrimary
+import com.example.bikesupport.ui.theme.BikeBlueSoft
+import com.example.bikesupport.ui.theme.BikeBorderLight
+import com.example.bikesupport.ui.theme.BikeOnSurfaceLight
+import com.example.bikesupport.ui.theme.BikeOnSurfaceVariantLight
 import com.example.bikesupport.util.UiState
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
+/**
+ * Layar Riwayat Pesanan Customer (memenuhi REQ-CUST-04).
+ *
+ * Cara kerja & alur Lifecycle + MVVM:
+ * - Memasang `LifecycleEventObserver` lewat `DisposableEffect` agar setiap kali pengguna kembali
+ *   dari `CustomerOrderDetailScreen` (`ON_RESUME`), daftar pesanan otomatis dimuat ulang sehingga
+ *   status pembayaran atau pembatalan langsung terbarui.
+ * - Mendukung pencarian berdasarkan nama produk maupun status pesanan, serta filter 4 status resmi
+ *   SRS (`Menunggu Konfirmasi`, `Diproses`, `Selesai`, `Dibatalkan`).
+ */
 @Composable
 fun CustomerOrderScreen(
     onOrderClick: (Int) -> Unit
@@ -85,6 +97,8 @@ fun CustomerOrderScreen(
     val searchQuery by viewModel.searchQuery.collectAsState()
     val statusFilter by viewModel.statusFilter.collectAsState()
 
+    // `DisposableEffect` dipakai untuk side-effect yang butuh pembersihan (`onDispose`)
+    // agar observer lifecycle dilepas saat layar keluar komposisi dan tidak menyebabkan memory leak.
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -98,17 +112,17 @@ fun CustomerOrderScreen(
     }
 
     Scaffold(
+        containerColor = BikeBackgroundLight,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             BikeSupportTopBar(
                 title = stringResource(R.string.title_customer_orders),
                 actions = {
-                    IconButton(onClick = { viewModel.loadOrders() }) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = stringResource(R.string.cd_refresh)
-                        )
-                    }
+                    TopBarCircleIconButton(
+                        icon = Icons.Default.Refresh,
+                        contentDescription = stringResource(R.string.cd_refresh),
+                        onClick = { viewModel.loadOrders() }
+                    )
                 }
             )
         }
@@ -118,66 +132,40 @@ fun CustomerOrderScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = viewModel::onSearchQueryChange,
-                placeholder = { Text(stringResource(R.string.search_customer_order_hint)) },
-                leadingIcon = {
-                    Icon(imageVector = Icons.Default.Search, contentDescription = null)
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = stringResource(R.string.cd_clear_search)
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(
-                    onSearch = { focusManager.clearFocus() }
-                ),
-                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
+            // Header bagian + kolom pencarian produk/status sesuai frame Figma `05 / Riwayat Pesanan`.
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(
-                        horizontal = dimensionResource(R.dimen.padding_medium),
-                        vertical = dimensionResource(R.dimen.padding_small)
-                    )
-            )
-
-            LazyRow(
-                contentPadding = PaddingValues(
-                    horizontal = dimensionResource(R.dimen.padding_medium),
-                    vertical = 4.dp
-                ),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                item {
-                    OrderStatusFilterChip(
-                        label = "Semua",
-                        selected = statusFilter == null,
-                        onClick = { viewModel.onStatusFilterChange(null) }
-                    )
-                }
-                items(OrderStatus.ALL) { status ->
-                    OrderStatusFilterChip(
-                        label = status,
-                        selected = statusFilter == status,
-                        onClick = { viewModel.onStatusFilterChange(status) }
-                    )
-                }
+                BikeSectionHeader(
+                    eyebrow = "TRANSAKSI",
+                    title = "Riwayat pesanan",
+                    subtitle = "Lihat status dan pembayaran pesanan Anda."
+                )
+
+                BikeSearchField(
+                    query = searchQuery,
+                    onQueryChange = viewModel::onSearchQueryChange,
+                    placeholder = stringResource(R.string.search_customer_order_hint),
+                    onSearch = { focusManager.clearFocus() }
+                )
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            // Filter 4 status SRS secara horizontal dengan komponen pill seragam.
+            CustomerOrderStatusChips(
+                selectedStatus = statusFilter,
+                onSelectStatus = viewModel::onStatusFilterChange
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
 
             when (val state = ordersState) {
                 is UiState.Loading, is UiState.Idle -> LoadingView()
                 is UiState.Error -> {
                     ErrorView(
+                        title = "Riwayat pesanan belum dapat dimuat",
                         message = state.message,
                         onRetry = { viewModel.loadOrders() }
                     )
@@ -186,26 +174,22 @@ fun CustomerOrderScreen(
                     if (state.data.isEmpty()) {
                         EmptyStateView(
                             title = stringResource(R.string.customer_order_empty_title),
-                            subtitle = when {
-                                searchQuery.isNotBlank() && statusFilter != null ->
-                                    "Tidak ada pesanan \"$statusFilter\" yang cocok dengan \"$searchQuery\"."
-                                searchQuery.isNotBlank() ->
-                                    "Tidak ada pesanan yang cocok dengan \"$searchQuery\"."
-                                statusFilter != null ->
-                                    "Tidak ada pesanan dengan status \"$statusFilter\"."
-                                else -> stringResource(R.string.customer_order_empty_subtitle)
-                            },
-                            icon = Icons.Default.ReceiptLong
+                            subtitle = buildEmptyOrderSubtitle(
+                                searchQuery = searchQuery,
+                                statusFilter = statusFilter,
+                                defaultSubtitle = stringResource(R.string.customer_order_empty_subtitle)
+                            ),
+                            icon = Icons.Outlined.ReceiptLong
                         )
                     } else {
                         LazyColumn(
                             contentPadding = PaddingValues(
-                                start = dimensionResource(R.dimen.padding_medium),
-                                end = dimensionResource(R.dimen.padding_medium),
+                                start = 16.dp,
+                                end = 16.dp,
                                 top = 4.dp,
-                                bottom = dimensionResource(R.dimen.padding_large)
+                                bottom = 24.dp
                             ),
-                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small)),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(items = state.data, key = { it.id }) { order ->
@@ -222,31 +206,44 @@ fun CustomerOrderScreen(
     }
 }
 
+/**
+ * Deretan chip filter status pesanan Customer (`Semua` + 4 status resmi dari `OrderStatus.ALL`).
+ */
 @Composable
-private fun OrderStatusFilterChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit
+private fun CustomerOrderStatusChips(
+    selectedStatus: String?,
+    onSelectStatus: (String?) -> Unit
 ) {
-    if (selected) {
-        Button(
-            onClick = onClick,
-            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-        ) {
-            Text(text = label, style = MaterialTheme.typography.labelMedium)
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item {
+            BikeFilterChip(
+                label = "Semua",
+                selected = selectedStatus == null,
+                onClick = { onSelectStatus(null) }
+            )
         }
-    } else {
-        OutlinedButton(
-            onClick = onClick,
-            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-        ) {
-            Text(text = label, style = MaterialTheme.typography.labelMedium)
+        items(OrderStatus.ALL) { status ->
+            BikeFilterChip(
+                label = status,
+                selected = selectedStatus == status,
+                onClick = { onSelectStatus(status) }
+            )
         }
     }
 }
 
+/**
+ * Kartu ringkasan 1 pesanan pada layar Riwayat Pesanan sesuai frame Figma `05 / Riwayat Pesanan`.
+ *
+ * Susunan elemen:
+ * 1. Baris atas: nomor pesanan (`Pesanan #ID`) + badge status pesanan pastel.
+ * 2. Tanggal transaksi yang sudah diformat ke zona waktu perangkat.
+ * 3. Ringkasan item pertama + jumlah total barang dalam kotak ikon lembut.
+ * 4. Baris bawah: nominal total biru di kiri, serta badge status bukti bayar + chevron di kanan.
+ */
 @Composable
 private fun CustomerOrderCard(
     order: OrderDto,
@@ -260,101 +257,135 @@ private fun CustomerOrderCard(
         if (order.items.size > 1) "$first +${order.items.size - 1} produk lainnya" else first
     }
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
-        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_radius_medium)),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    BikeCard(
+        cornerRadius = 16.dp,
+        contentPadding = PaddingValues(14.dp),
+        onClick = onClick
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_medium))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Pesanan #${order.id}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                StatusBadge(
-                    text = order.status,
-                    type = customerOrderBadgeType(order.status)
-                )
-            }
-
-            if (formattedDate.isNotBlank()) {
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = formattedDate,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
             Text(
-                text = itemSummary,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                text = "Pesanan #${order.id}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = BikeOnSurfaceLight
             )
+            StatusBadge(
+                text = order.status,
+                type = customerOrderBadgeType(order.status)
+            )
+        }
+
+        if (formattedDate.isNotBlank()) {
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "${order.totalItemQuantity} item",
+                text = formattedDate,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = BikeOnSurfaceVariantLight
+            )
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(BikeBlueSoft),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Inventory2,
+                    contentDescription = null,
+                    tint = BikeBluePrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(10.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = itemSummary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = BikeOnSurfaceLight,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "${order.totalItemQuantity} item",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = BikeOnSurfaceVariantLight
+                )
+            }
+        }
+
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 12.dp),
+            color = BikeBorderLight
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = formatCustomerOrderRupiah(order.totalAmount),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = BikeBluePrimary
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
-            HorizontalDivider()
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = "Total Belanja",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = formatCustomerOrderRupiah(order.totalAmount),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    StatusBadge(
-                        text = if (order.hasPaymentProof) "Bukti Terunggah" else "Belum Bayar",
-                        type = if (order.hasPaymentProof) BadgeType.INFO else BadgeType.WARNING
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                StatusBadge(
+                    text = if (order.hasPaymentProof) "Bukti Terunggah" else "Belum Bayar",
+                    type = if (order.hasPaymentProof) BadgeType.INFO else BadgeType.WARNING
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = null,
+                    tint = BikeOnSurfaceVariantLight,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }
 }
 
+/**
+ * Menyusun pesan subjudul empty state yang kontekstual berdasarkan apakah pengguna sedang
+ * mengaktifkan pencarian, filter status, keduanya, atau memang belum pernah bertransaksi.
+ */
+private fun buildEmptyOrderSubtitle(
+    searchQuery: String,
+    statusFilter: String?,
+    defaultSubtitle: String
+): String {
+    return when {
+        searchQuery.isNotBlank() && statusFilter != null ->
+            "Tidak ada pesanan \"$statusFilter\" yang cocok dengan \"$searchQuery\"."
+        searchQuery.isNotBlank() ->
+            "Tidak ada pesanan yang cocok dengan \"$searchQuery\"."
+        statusFilter != null ->
+            "Tidak ada pesanan dengan status \"$statusFilter\"."
+        else -> defaultSubtitle
+    }
+}
+
+/**
+ * Memetakan 4 string status pesanan resmi SRS ke warna semantik `BadgeType`.
+ * Dibuat `internal` agar dipakai ulang oleh `CustomerOrderDetailScreen.kt` di package yang sama.
+ */
 internal fun customerOrderBadgeType(status: String): BadgeType {
     return when (status) {
         OrderStatus.WAITING_CONFIRMATION -> BadgeType.WARNING
@@ -365,12 +396,20 @@ internal fun customerOrderBadgeType(status: String): BadgeType {
     }
 }
 
+/**
+ * Memformat angka Double menjadi mata uang Rupiah lokal Indonesia tanpa desimal.
+ * Dipakai bersama oleh `CustomerOrderScreen` dan `CustomerOrderDetailScreen`.
+ */
 internal fun formatCustomerOrderRupiah(amount: Double): String {
     val formatter = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID"))
     formatter.maximumFractionDigits = 0
     return formatter.format(amount)
 }
 
+/**
+ * Mengubah timestamp ISO-8601 UTC dari backend PostgreSQL/Sequelize menjadi format lokal
+ * `"dd MMM yyyy, HH:mm"` agar mudah dibaca pengguna.
+ */
 internal fun formatCustomerOrderDateTime(raw: String?): String {
     if (raw.isNullOrBlank()) return ""
     val patterns = listOf(
