@@ -55,6 +55,10 @@ Berikut adalah linimasa pengembangan proyek **BikeSupport** yang direkonstruksi 
 - **Penyelesaian Riwayat Pesanan, Detail Pesanan, & Unggah Bukti Transfer Customer (Tahap 8C)** (`598d59b`): Implementasi `CustomerOrderViewModel`, `CustomerOrderDetailViewModel`, `CustomerOrderScreen` (filter status horizontal `LazyRow`, ringkasan kartu pesanan, serta sinkronisasi otomatis saat kembali via `Lifecycle.Event.ON_RESUME`), `CustomerOrderDetailScreen` (rincian barang, alamat & `extra_attributes`, pratinjau/zoom bukti bayar via Coil, serta unggah/ganti bukti transfer melalui *Photo Picker* $\rightarrow$ salin lokal ke `context.filesDir` via `FileStorageHelper` $\rightarrow$ `PUT /api/orders/:id` khusus status `Menunggu Konfirmasi`), dan integrasi tab **Pesanan** di `CustomerMainScreen` beserta rute `CUSTOMER_ORDER_DETAIL` di `Routes` & `BikeSupportNavGraph`.
 📅 **Minggu 4 (27 Desember 2026 – 29 Desember 2026)**
 - **Penyelarasan Penuh 100% terhadap SRS & Pengujian E2E (Tahap 10–11)** (`687b695`): Penyelarasan status pesanan menjadi 4 status SRS (`Menunggu Konfirmasi`, `Diproses`, `Selesai`, `Dibatalkan`) tanpa status `Dikirim` beserta aturan transisi status ketat (`REQ-ORD-02`, `REQ-ORD-04`), penyesuaian kontrak endpoint SRS (`GET /orders/my`, `POST /orders/:id/payment-proof`, `PUT /orders/:id/status`), penambahan pencarian riwayat pesanan berdasarkan nama produk dan status di sisi Customer (`REQ-CUST-04`), penyederhanaan Kelola Pengguna Admin dengan kunci peran otomatis `Admin` dan fokus perubahan status `Aktif`/`Nonaktif` (`REQ-USR-03`, `REQ-USR-04`), serta pelaksanaan pengujian *end-to-end* (Sesi 1–6) terhadap seluruh 40 `REQ-ID`.
+- **Perombakan Sistem Desain Global & Modul Autentikasi Sesuai Figma** (`1f43a9b`): Pembaruan palet warna Navy/Blue (`Color.kt`, `Theme.kt`), tipografi (`Type.kt`), komponen UI pakai ulang (`NavyConcentricHero`, `BikeSectionHeader`, `BikeCard`, `BikeLabeledTextField`, `BikeSearchField`, `BikeFilterChip`, `BikeInfoBanner`, `ConfirmActionDialog`, dan `CatalogSkeletonGrid`), serta penyesuaian tampilan, validasi per-kolom, dan komentar pembelajaran pada `SplashScreen`, `LoginScreen`, dan `RegisterScreen`.
+- **Penyelarasan UI Navigasi Bawah, Profil, & Berkas Tersimpan** (`aad9087`, `128f5c1`): Pembaruan `BikeSupportBottomBar` dengan indikator kapsul biru lembut, penyesuaian `AdminMainScreen` dan `CustomerMainScreen`, pembedaan tata letak `ProfileScreen` untuk peran Customer dan Admin, serta perombakan daftar dan modal pratinjau penuh pada `SavedFilesScreen`.
+- **Perombakan UI Modul Customer (Katalog, Keranjang 2-Langkah, & Pesanan)** (`ee40595`): Penyelarasan `CustomerCatalogScreen` (banner hero, *skeleton loading*, dan grid 2 kolom) serta `CustomerProductDetailScreen` (peringatan stok habis), pembaruan `CustomerCartScreen` dengan alur 2 langkah (`01 / Keranjang` → `02 / Checkout` → layar konfirmasi `Pesanan Dibuat`), serta pembaruan tampilan `CustomerOrderScreen` dan `CustomerOrderDetailScreen` lengkap dengan dialog *zoom* bukti transfer.
+- **Perombakan Antarmuka Seluruh Layar Admin & Validasi Formulir** (`efaf8fb`): Penyelarasan penuh 6 layar operasional Admin (`AdminDashboardScreen`, `AdminCategoryScreen`, `AdminProductScreen`, `AdminStockScreen`, `AdminOrderScreen`, dan `AdminUserScreen`) beserta seluruh dialog formulir, validasi input lokal murni, serta komentar pembelajaran di setiap fungsi mengikuti sistem desain Figma dengan tetap mematuhi 100% aturan SRS.
 
 ## 5. Tabel Pembaruan Progres Fitur
 
@@ -65,10 +69,10 @@ Berikut adalah linimasa pengembangan proyek **BikeSupport** yang direkonstruksi 
 | 3 | Struktur Folder & Package MVVM | Selesai | `data`, `ui`, `navigation`, `util` |
 | 4 | Database PostgreSQL & Backend REST API | Selesai | 7 tabel relasional + 6 rute utama SRS |
 | 5 | Autentikasi & Otorisasi Berbasis Peran | Selesai | `REQ-AUTH-01` s.d. `REQ-AUTH-05` |
-| 6 | UI Dasar & Grafik Navigasi (15 Layar) | Belum | Customer Graph & Admin Graph |
-| 7 | Implementasi 5 Modul CRUDS Admin | Belum | Kategori, Produk, Pesanan, Stok, Pengguna |
-| 8 | Implementasi Fitur Customer E-Commerce | Belum | Katalog, Detail, Keranjang, Checkout, Riwayat |
-| 9 | Dashboard, Profil, & Berkas Tersimpan (`filesDir`) | Belum | `REQ-DASH-01`, `REQ-PROF-01`, `REQ-FILE-01` |
-| 10 | Integrasi Menyeluruh & Validasi Keamanan | Belum | Pengujian alur *end-to-end* |
-| 11 | Pengujian Fungsional Berdasarkan 40 REQ-ID | Belum | Verifikasi bebas *bug* fatal |
+| 6 | UI Dasar & Grafik Navigasi (15 Layar) | Selesai | Customer Graph & Admin Graph |
+| 7 | Implementasi 5 Modul CRUDS Admin | Selesai | Kategori, Produk, Pesanan, Stok, Pengguna |
+| 8 | Implementasi Fitur Customer E-Commerce | Selesai | Katalog, Detail, Keranjang, Checkout, Riwayat |
+| 9 | Dashboard, Profil, & Berkas Tersimpan (`filesDir`) | Selesai | `REQ-DASH-01`, `REQ-PROF-01`, `REQ-FILE-01` |
+| 10 | Integrasi Menyeluruh & Validasi Keamanan | Selesai | Pengujian alur *end-to-end* |
+| 11 | Pengujian Fungsional Berdasarkan 40 REQ-ID | Selesai | Verifikasi bebas *bug* fatal |
 | 12 | Persiapan Demo & Wawancara Teknis | Belum | Skenario demo & catatan arsitektur |
